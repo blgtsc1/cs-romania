@@ -1,8 +1,8 @@
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site-config';
+import { loadSyncedForumData } from '@/lib/feed-sync';
 import { generateSeedData } from '@/src/data/seed';
 
-export const dynamic = 'force-static';
-export const revalidate = 1800;
+export const dynamic = 'force-dynamic';
 
 function escapeXml(value: string): string {
   return value
@@ -15,6 +15,8 @@ function escapeXml(value: string): string {
 
 export async function GET() {
   const seed = generateSeedData();
+  const synced = loadSyncedForumData();
+  const allThreads = [...synced.threads, ...seed.threads];
   const lastBuildDate = new Date().toUTCString();
 
   const newsItems = seed.news.map((article) => ({
@@ -27,7 +29,7 @@ export async function GET() {
     author: article.authorUsername,
   }));
 
-  const threadItems = seed.threads
+  const threadItems = allThreads
     .slice()
     .sort((a, b) => new Date(b.lastReplyAt).getTime() - new Date(a.lastReplyAt).getTime())
     .slice(0, 20)

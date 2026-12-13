@@ -1,9 +1,14 @@
 import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/site-config';
+import { loadSyncedForumData } from '@/lib/feed-sync';
 import { generateSeedData } from '@/src/data/seed';
+
+export const dynamic = 'force-dynamic';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const seed = generateSeedData();
+  const synced = loadSyncedForumData();
+  const allThreads = [...synced.threads, ...seed.threads];
   const now = new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -73,7 +78,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  const threadRoutes: MetadataRoute.Sitemap = seed.threads.map((thread) => ({
+  const threadRoutes: MetadataRoute.Sitemap = allThreads.map((thread) => ({
     url: `${SITE_URL}/forum/subiect/${encodeURIComponent(thread.id)}`,
     lastModified: new Date(thread.lastReplyAt || thread.createdAt),
     changeFrequency: 'daily' as const,

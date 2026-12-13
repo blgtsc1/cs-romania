@@ -1,17 +1,19 @@
 import { ENTITY_LINKS, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site-config';
+import { loadSyncedForumData } from '@/lib/feed-sync';
 import { generateSeedData } from '@/src/data/seed';
 
-export const dynamic = 'force-static';
-export const revalidate = 1800;
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
   const seed = generateSeedData();
+  const synced = loadSyncedForumData();
+  const allThreads = [...synced.threads, ...seed.threads];
 
   const publicServers = seed.servers
     .filter((s) => !s.hiddenByReports && s.verificationStatus !== 'rejected')
     .slice(0, 15);
 
-  const recentThreads = seed.threads
+  const recentThreads = allThreads
     .slice()
     .sort((a, b) => new Date(b.lastReplyAt).getTime() - new Date(a.lastReplyAt).getTime())
     .slice(0, 15);

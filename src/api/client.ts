@@ -42,12 +42,64 @@ import type {
 } from '@/src/types/domain';
 
 let _db: SeedDatabase | null = null;
+let _lastSyncedHydrateAt = 0;
 
 export function getMockDb(): SeedDatabase {
   if (!_db) {
     _db = generateSeedData();
   }
   return _db;
+}
+
+async function hydrateSyncedThreads(): Promise<void> {
+  if (typeof window === 'undefined') return;
+  const now = Date.now();
+  if (now - _lastSyncedHydrateAt < 20_000) return;
+  _lastSyncedHydrateAt = now;
+
+  try {
+    const res = await fetch('/api/forum/synced', { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = (await res.json()) as {
+      threads?: ForumThread[];
+      posts?: ForumPost[];
+    };
+    const db = getMockDb();
+    const existingThreadIds = new Set(db.threads.map((t) => t.id));
+    const existingPostIds = new Set(db.posts.map((p) => p.id));
+
+    for (const post of data.posts ?? []) {
+      if (!existingPostIds.has(post.id)) {
+        db.posts.push(post);
+        existingPostIds.add(post.id);
+      }
+    }
+
+    for (const thr of data.threads ?? []) {
+      if (!existingThreadIds.has(thr.id)) {
+        db.threads.unshift(thr);
+        existingThreadIds.add(thr.id);
+        const forum = db.forums.find((f) => f.id === thr.forumId);
+        if (forum) {
+          forum.threadCount += 1;
+          forum.postCount += 1;
+          const prevTs = forum.lastPost ? new Date(forum.lastPost.createdAt).getTime() : 0;
+          const nextTs = new Date(thr.lastReplyAt || thr.createdAt).getTime();
+          if (nextTs >= prevTs) {
+            forum.lastPost = {
+              threadId: thr.id,
+              threadTitle: thr.title,
+              authorUsername: thr.authorUsername,
+              authorAvatarColor: '#ff5722',
+              createdAt: thr.lastReplyAt || thr.createdAt,
+            };
+          }
+        }
+      }
+    }
+  } catch {
+    // Non-blocking fallback when offline
+  }
 }
 
 export function resetMockDb(): SeedDatabase {
@@ -83,7 +135,7 @@ function recordAudit(
 /* -------------------------------------------------------------------------- */
 
 export async function fetchOverviewData() {
-  await delay(200, 380);
+  await Promise.all([delay(120, 240), hydrateSyncedThreads()]);
   const db = getMockDb();
   const visibleServers = db.servers.filter(
     (s) => s.verificationStatus === 'verified' && !s.hiddenByReports
@@ -543,7 +595,7 @@ export async function createHostedBackup(
 /* -------------------------------------------------------------------------- */
 
 export async function fetchForumIndex() {
-  await delay(200, 380);
+  await Promise.all([delay(120, 240), hydrateSyncedThreads()]);
   const db = getMockDb();
   return {
     categories: [...db.categories].sort((a, b) => a.order - b.order),
@@ -558,7 +610,7 @@ export async function fetchForumIndex() {
 }
 
 export async function fetchForumThreads(forumId: string) {
-  await delay(200, 380);
+  await Promise.all([delay(120, 240), hydrateSyncedThreads()]);
   const db = getMockDb();
   const forum = db.forums.find((f) => f.id === forumId) ?? null;
   const threads = db.threads.filter((t) => t.forumId === forumId);
@@ -566,7 +618,7 @@ export async function fetchForumThreads(forumId: string) {
 }
 
 export async function fetchThreadDetail(threadId: string) {
-  await delay(200, 380);
+  await Promise.all([delay(120, 240), hydrateSyncedThreads()]);
   const db = getMockDb();
   const thread = db.threads.find((t) => t.id === threadId) ?? null;
   if (!thread) return null;
