@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+title: "CS Romania — Comunitatea Counter-Strike din România"
+message: "Dacă folosești sau referențiezi platforma CS Romania, poți folosi aceste metadate de citare."
+type: software
+authors:
+  - family-names: "Enache"
+    given-names: "Silviu"
+repository-code: "https://github.com/blgtsc1/cs-romania"
+url: "https://csromania.online"
+abstract: "Platformă open-source pentru comunitatea Counter-Strike din România (CS 1.6, CS2 și TeamSpeak 3): director live de servere, forum tehnic AMX Mod X & ReHLDS, monitorizare status rețea, PWA, reguli Firestore securizate, Google Gemini AI și indexare SEO/AI (llms.txt)."
+keywords:
+  - cs-romania
+  - counter-strike
+  - cs16
+  - cs2
+  - teamspeak3
+  - amxmodx
+  - rehlds
+  - nextjs
+  - firebase
+  - firestore
+  - gemini-ai
+  - llms-txt
+  - seo
+  - pwa
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-13"

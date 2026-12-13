@@ -1,0 +1,325 @@
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@600;700&display=swap");
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-line: var(--border-subtle);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-2: var(--accent-2);
+  --font-display: var(--font-heading);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-code);
+}
+
+/* ==========================================================================
+   Theme 1: Tactical Dark (Default)
+   Charcoal #0f1115, amber #f59e0b, 4px corners, faint tactical grid,
+   Barlow Condensed headings, Plus Jakarta Sans body, JetBrains Mono data
+   ========================================================================== */
+:root,
+[data-theme="tactical-dark"] {
+  color-scheme: dark;
+  --bg-canvas: oklch(0.175 0.009 258);
+  --bg-surface: oklch(0.215 0.011 258);
+  --bg-elevated: oklch(0.255 0.013 258);
+  --text-primary: oklch(0.965 0.004 258);
+  --text-secondary: oklch(0.835 0.008 258);
+  --text-muted: oklch(0.68 0.012 258);
+  --border-subtle: oklch(0.31 0.013 258);
+  --accent: oklch(0.769 0.171 70);
+  --accent-fg: oklch(0.16 0.01 258);
+  --accent-2: oklch(0.696 0.17 162);
+  --danger: oklch(0.637 0.237 25.3);
+  --warning: oklch(0.795 0.184 86.0);
+  --success: oklch(0.696 0.17 162.5);
+  --radius-card: 4px;
+  --radius-btn: 4px;
+  --shadow-card: 0 1px 0 oklch(1 0 0 / 0.04), 0 8px 24px -12px oklch(0 0 0 / 0.65);
+  --card-backdrop: none;
+  --font-heading: "Barlow Condensed", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* ==========================================================================
+   Theme 2: Neon Cyber
+   Deep navy/black, violet #a855f7 + cyan #22d3ee, glassmorphism, Orbitron
+   ========================================================================== */
+[data-theme="neon-cyber"] {
+  color-scheme: dark;
+  --bg-canvas: oklch(0.132 0.032 272);
+  --bg-surface: oklch(0.185 0.038 275 / 0.78);
+  --bg-elevated: oklch(0.23 0.044 278 / 0.88);
+  --text-primary: oklch(0.975 0.008 255);
+  --text-secondary: oklch(0.855 0.024 265);
+  --text-muted: oklch(0.71 0.03 268);
+  --border-subtle: oklch(0.45 0.12 295 / 0.35);
+  --accent: oklch(0.66 0.245 304);
+  --accent-fg: oklch(0.985 0.004 280);
+  --accent-2: oklch(0.82 0.145 206);
+  --danger: oklch(0.65 0.24 18);
+  --warning: oklch(0.82 0.17 85);
+  --success: oklch(0.78 0.16 172);
+  --radius-card: 12px;
+  --radius-btn: 10px;
+  --shadow-card: 0 0 0 1px oklch(0.66 0.245 304 / 0.22), 0 12px 32px -8px oklch(0.66 0.245 304 / 0.25);
+  --card-backdrop: blur(14px);
+  --font-heading: "Orbitron", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* ==========================================================================
+   Theme 3: Clean Light
+   Slate-50 background, indigo #4f46e5 + emerald #10b981, rounded-2xl, soft shadows
+   ========================================================================== */
+[data-theme="clean-light"] {
+  color-scheme: light;
+  --bg-canvas: oklch(0.984 0.003 248);
+  --bg-surface: oklch(1 0 0);
+  --bg-elevated: oklch(0.968 0.007 248);
+  --text-primary: oklch(0.19 0.024 264);
+  --text-secondary: oklch(0.35 0.025 262);
+  --text-muted: oklch(0.47 0.022 260);
+  --border-subtle: oklch(0.895 0.012 256);
+  --accent: oklch(0.511 0.233 277);
+  --accent-fg: oklch(0.99 0 0);
+  --accent-2: oklch(0.596 0.165 162);
+  --danger: oklch(0.577 0.245 27.3);
+  --warning: oklch(0.666 0.179 58.3);
+  --success: oklch(0.527 0.154 150.1);
+  --radius-card: 16px;
+  --radius-btn: 10px;
+  --shadow-card: 0 1px 2px oklch(0.19 0.02 264 / 0.06), 0 8px 24px -10px oklch(0.19 0.02 264 / 0.1);
+  --card-backdrop: none;
+  --font-heading: "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, monospace;
+}
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+/* Theme background decorations */
+[data-theme="tactical-dark"] body {
+  background-image:
+    linear-gradient(to right, oklch(1 0 0 / 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(1 0 0 / 0.028) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+[data-theme="neon-cyber"] body {
+  background-image:
+    radial-gradient(circle at 16% 12%, oklch(0.66 0.245 304 / 0.18), transparent 40%),
+    radial-gradient(circle at 84% 18%, oklch(0.82 0.145 206 / 0.14), transparent 36%),
+    radial-gradient(circle at 50% 90%, oklch(0.66 0.245 304 / 0.12), transparent 45%);
+  background-attachment: fixed;
+}
+
+/* Typography & tabular discipline */
+.font-display {
+  font-family: var(--font-heading);
+  letter-spacing: -0.01em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Theme-aware cards and controls */
+.cs-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: var(--card-backdrop);
+  container-type: inline-size;
+}
+
+.cs-btn-primary {
+  background-color: var(--accent);
+  color: var(--accent-fg);
+  border-radius: var(--radius-btn);
+  font-weight: 600;
+  transition: transform 150ms ease, opacity 150ms ease, box-shadow 150ms ease;
+}
+
+.cs-btn-primary:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+.cs-btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.cs-btn-secondary {
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-btn);
+  font-weight: 500;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.cs-btn-secondary:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.cs-input {
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-btn);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.cs-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--accent) 28%, transparent);
+}
+
+/* Modern CSS :has() state styling */
+.cs-card:has(input[type="checkbox"]:checked) {
+  border-color: var(--accent);
+}
+
+.cs-field-group:has(input:invalid:not(:placeholder-shown)) label {
+  color: var(--danger);
+}
+
+/* Container queries for server cards */
+@container (min-width: 440px) {
+  .server-card-layout {
+    display: grid;
+    grid-template-columns: 148px 1fr;
+    gap: 1rem;
+  }
+}
+
+/* Focus visible accessibility rings */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Animated mesh for Neon Cyber hero */
+@keyframes cyberMeshShift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-2%, 2%, 0) scale(1.04);
+  }
+}
+
+.neon-hero-mesh {
+  animation: cyberMeshShift 14s ease-in-out infinite;
+}
+
+/* Live kill feed ticker */
+@keyframes tickerScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: tickerScroll 36s linear infinite;
+}
+
+.ticker-track:hover {
+  animation-play-state: paused;
+}
+
+/* Scroll-driven reveal animation with safe fallback */
+@supports (animation-timeline: view()) {
+  .cs-reveal {
+    animation: csFadeUp linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 22%;
+  }
+
+  @keyframes csFadeUp {
+    from {
+      opacity: 0.25;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* View Transitions API smooth cross-fade */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
+/* Tiptap editor surface */
+.tiptap {
+  min-height: 150px;
+  outline: none;
+}
+
+.tiptap p.is-editor-empty:first-child::before {
+  color: var(--text-muted);
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+.tiptap pre {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-btn);
+  padding: 0.75rem 1rem;
+  font-family: var(--font-code);
+  font-size: 0.85rem;
+  overflow-x: auto;
+}
+
+.tiptap blockquote {
+  border-inline-start: 2px solid var(--border-subtle);
+  padding-inline-start: 0.85rem;
+  color: var(--text-secondary);
+  margin: 0.5rem 0;
+}

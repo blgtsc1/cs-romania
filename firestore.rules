@@ -1,0 +1,460 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -----------------------------------------------------------------------
+    // Global Hardened Primitives
+    // -----------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Replace with your verified bootstrapped administrator email before deploying rules
+    // (or grant access via /admins/{uid} documents).
+    function isBootstrappedAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.email == 'admin@csromania.online';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin()
+        || (isVerifiedUser()
+          && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // -----------------------------------------------------------------------
+    // Validation Blueprints (synced verbatim with firebase-blueprint.json)
+    // -----------------------------------------------------------------------
+    function isValidPublicProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'username', 'displayName', 'avatarColor',
+          'role', 'bio', 'visibility', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'username', 'displayName', 'avatarColor',
+          'role', 'bio', 'visibility', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.username is string
+        && data.username.size() >= 2
+        && data.username.size() <= 32
+        && data.username.matches('^[a-zA-Z0-9_.\\-]+$')
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 60
+        && data.avatarColor is string
+        && data.avatarColor.size() >= 4
+        && data.avatarColor.size() <= 20
+        && data.avatarColor.matches('^#[0-9a-fA-F]{3,8}$')
+        && data.role is string
+        && data.role in ['member', 'moderator', 'admin']
+        && data.bio is string
+        && data.bio.size() <= 300
+        && data.visibility is string
+        && data.visibility == 'public'
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivate(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'favoriteServerIds', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'favoriteServerIds', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 120
+        && data.favoriteServerIds is list
+        && data.favoriteServerIds.size() <= 50
+        && (data.favoriteServerIds.size() == 0
+          || (data.favoriteServerIds[0] is string && data.favoriteServerIds[0].size() <= 128))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'grantedBy', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'grantedBy', 'createdAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 120
+        && data.grantedBy is string
+        && data.grantedBy.size() >= 1
+        && data.grantedBy.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCommunityServer(data, serverId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'ownerUsername', 'name', 'game', 'ip', 'port',
+          'region', 'mode', 'description', 'tags', 'verificationCode',
+          'verificationStatus', 'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'ownerUsername', 'name', 'game', 'ip', 'port',
+          'region', 'mode', 'description', 'tags', 'verificationCode',
+          'verificationStatus', 'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == serverId
+        && isValidId(data.ownerId)
+        && data.ownerUsername is string
+        && data.ownerUsername.size() >= 2
+        && data.ownerUsername.size() <= 32
+        && data.name is string
+        && data.name.size() >= 3
+        && data.name.size() <= 80
+        && data.game is string
+        && data.game in ['cs16', 'cs2', 'ts3']
+        && data.ip is string
+        && data.ip.size() >= 7
+        && data.ip.size() <= 45
+        && data.port is int
+        && data.port >= 1
+        && data.port <= 65535
+        && data.region is string
+        && data.region.size() >= 2
+        && data.region.size() <= 40
+        && data.mode is string
+        && data.mode.size() >= 2
+        && data.mode.size() <= 40
+        && data.description is string
+        && data.description.size() <= 600
+        && data.tags is list
+        && data.tags.size() <= 6
+        && (data.tags.size() == 0
+          || (data.tags[0] is string && data.tags[0].size() <= 32))
+        && data.verificationCode is string
+        && data.verificationCode.size() >= 4
+        && data.verificationCode.size() <= 20
+        && data.verificationCode.matches('^CSRO-[A-Z0-9]{4,12}$')
+        && data.verificationStatus is string
+        && data.verificationStatus in ['pending', 'under_review', 'verified', 'rejected']
+        && data.isPublic is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidForumThread(data, threadId) {
+      return data.keys().hasAll([
+          'id', 'forumId', 'title', 'content', 'authorId', 'authorUsername',
+          'prefix', 'status', 'isPublic', 'replyCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'forumId', 'title', 'content', 'authorId', 'authorUsername',
+          'prefix', 'status', 'isPublic', 'replyCount', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == threadId
+        && isValidId(data.forumId)
+        && data.forumId.size() <= 64
+        && data.title is string
+        && data.title.size() >= 3
+        && data.title.size() <= 140
+        && data.content is string
+        && data.content.size() >= 1
+        && data.content.size() <= 10000
+        && isValidId(data.authorId)
+        && data.authorUsername is string
+        && data.authorUsername.size() >= 2
+        && data.authorUsername.size() <= 32
+        && data.prefix is string
+        && data.prefix.size() <= 30
+        && data.status is string
+        && data.status in ['open', 'locked']
+        && data.isPublic is bool
+        && data.replyCount is int
+        && data.replyCount >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidForumPost(data, threadId, postId) {
+      return data.keys().hasAll([
+          'id', 'threadId', 'authorId', 'authorUsername',
+          'content', 'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'threadId', 'authorId', 'authorUsername',
+          'content', 'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == postId
+        && isValidId(data.threadId)
+        && data.threadId == threadId
+        && isValidId(data.authorId)
+        && data.authorUsername is string
+        && data.authorUsername.size() >= 2
+        && data.authorUsername.size() <= 32
+        && data.content is string
+        && data.content.size() >= 1
+        && data.content.size() <= 5000
+        && data.isPublic is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // -----------------------------------------------------------------------
+    // 1. /publicProfiles/{userId} — Public non-PII profiles
+    // -----------------------------------------------------------------------
+    match /publicProfiles/{userId} {
+      allow get: if isValidId(userId)
+        && (isOwner(userId) || isAdmin() || (resource != null && existing().visibility == 'public'));
+      allow list: if existing().visibility == 'public' || isAdmin();
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidPublicProfile(incoming(), userId)
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (incoming().role == 'member' || isAdmin());
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidPublicProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Owner profile edit (cannot touch role)
+          (isOwner(userId)
+            && incoming().role == existing().role
+            && incoming().diff(existing()).affectedKeys().hasOnly(['username', 'displayName', 'avatarColor', 'bio', 'updatedAt']))
+          ||
+          // Action: Admin role / profile moderation
+          (isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['username', 'displayName', 'avatarColor', 'bio', 'role', 'updatedAt']))
+        );
+
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. /userPrivate/{userId} — Isolated PII (email, favorites)
+    // -----------------------------------------------------------------------
+    match /userPrivate/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserPrivate(incoming(), userId)
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserPrivate(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isOwner(userId)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'favoriteServerIds', 'updatedAt']))
+          ||
+          (isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'favoriteServerIds', 'updatedAt']))
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. /admins/{userId} — Trusted RBAC Admin Grants
+    // -----------------------------------------------------------------------
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isAdmin()
+        && isValidId(userId)
+        && isValidAdminRecord(incoming(), userId)
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. /communityServers/{serverId} — Member-submitted servers
+    // -----------------------------------------------------------------------
+    match /communityServers/{serverId} {
+      allow get: if isValidId(serverId)
+        && (isAdmin() || (resource != null && (existing().isPublic == true || isOwner(existing().ownerId))));
+      allow list: if existing().isPublic == true
+        || (isSignedIn() && existing().ownerId == request.auth.uid)
+        || isAdmin();
+
+      allow create: if isVerifiedUser()
+        && isValidId(serverId)
+        && isValidCommunityServer(incoming(), serverId)
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (incoming().verificationStatus == 'under_review' && incoming().isPublic == false)
+          || isAdmin()
+        );
+
+      allow update: if isVerifiedUser()
+        && isValidId(serverId)
+        && isValidCommunityServer(incoming(), serverId)
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Owner edits non-rejected server metadata (cannot self-verify)
+          (isOwner(existing().ownerId)
+            && existing().verificationStatus != 'rejected'
+            && incoming().verificationStatus == existing().verificationStatus
+            && incoming().isPublic == existing().isPublic
+            && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'mode', 'region', 'tags', 'updatedAt']))
+          ||
+          // Action: Owner edits IP/port -> resets to under_review
+          (isOwner(existing().ownerId)
+            && existing().verificationStatus != 'rejected'
+            && incoming().verificationStatus == 'under_review'
+            && incoming().isPublic == false
+            && incoming().diff(existing()).affectedKeys().hasOnly(['ip', 'port', 'verificationCode', 'verificationStatus', 'isPublic', 'updatedAt']))
+          ||
+          // Action: Admin approval / rejection / moderation override
+          (isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'description', 'mode', 'region', 'tags',
+              'verificationStatus', 'isPublic', 'updatedAt'
+            ]))
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(serverId)
+        && (isOwner(existing().ownerId) || isAdmin());
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. /forumThreads/{threadId} & /posts/{postId} (Master Gate)
+    // -----------------------------------------------------------------------
+    match /forumThreads/{threadId} {
+      allow get: if isValidId(threadId)
+        && (isAdmin() || (resource != null && (existing().isPublic == true || isOwner(existing().authorId))));
+      allow list: if existing().isPublic == true
+        || (isSignedIn() && existing().authorId == request.auth.uid)
+        || isAdmin();
+
+      allow create: if isVerifiedUser()
+        && isValidId(threadId)
+        && isValidForumThread(incoming(), threadId)
+        && incoming().authorId == request.auth.uid
+        && incoming().status == 'open'
+        && incoming().replyCount == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(threadId)
+        && isValidForumThread(incoming(), threadId)
+        && incoming().id == existing().id
+        && incoming().forumId == existing().forumId
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Author edits open thread
+          (isOwner(existing().authorId)
+            && existing().status == 'open'
+            && incoming().status == 'open'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'prefix', 'updatedAt']))
+          ||
+          // Action: Verified member increments replyCount on open thread
+          (existing().status == 'open'
+            && incoming().replyCount == existing().replyCount + 1
+            && incoming().diff(existing()).affectedKeys().hasOnly(['replyCount', 'updatedAt']))
+          ||
+          // Action: Admin moderation / lock / unlock
+          (isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'prefix', 'status', 'isPublic', 'replyCount', 'updatedAt']))
+        );
+
+      allow delete: if isAdmin() && isValidId(threadId);
+
+      // Subcollection with Master Gate on parent thread
+      match /posts/{postId} {
+        allow get: if isValidId(threadId)
+          && isValidId(postId)
+          && (isAdmin() || (resource != null && (existing().isPublic == true || isOwner(existing().authorId))));
+        allow list: if isValidId(threadId)
+          && (existing().isPublic == true
+            || (isSignedIn() && existing().authorId == request.auth.uid)
+            || isAdmin());
+
+        allow create: if isVerifiedUser()
+          && isValidId(threadId)
+          && isValidId(postId)
+          && isValidForumPost(incoming(), threadId, postId)
+          && incoming().authorId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/forumThreads/$(threadId))
+          && (get(/databases/$(database)/documents/forumThreads/$(threadId)).data.status == 'open' || isAdmin());
+
+        allow update: if isVerifiedUser()
+          && isValidId(threadId)
+          && isValidId(postId)
+          && isValidForumPost(incoming(), threadId, postId)
+          && incoming().id == existing().id
+          && incoming().threadId == existing().threadId
+          && incoming().authorId == existing().authorId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/forumThreads/$(threadId))
+          && (
+            (isOwner(existing().authorId)
+              && get(/databases/$(database)/documents/forumThreads/$(threadId)).data.status == 'open'
+              && incoming().diff(existing()).affectedKeys().hasOnly(['content', 'updatedAt']))
+            ||
+            (isAdmin()
+              && incoming().diff(existing()).affectedKeys().hasOnly(['content', 'isPublic', 'updatedAt']))
+          );
+
+        allow delete: if isVerifiedUser()
+          && isValidId(threadId)
+          && isValidId(postId)
+          && (isOwner(existing().authorId) || isAdmin());
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+# CS Romania
+
+> Comunitatea CS România (csromania.online) — director live de servere Counter-Strike 1.6, CS2 și TeamSpeak 3, forum tehnic AMX Mod X & ReHLDS, monitorizare status rețea, PWA și asistență AI Gemini.
+
+## Official Entity Links
+- Live Website: https://csromania.online
+- Live Dynamic llms.txt: https://csromania.online/llms.txt
+- GitHub Repository: https://github.com/blgtsc1/cs-romania
+- Hugging Face Profile: https://huggingface.co/blgtsc1
+- Hugging Face Space: https://huggingface.co/spaces/blgtsc1/cs-romania
+- DeepWiki Architecture: https://deepwiki.com/blgtsc1/cs-romania
+- XML Sitemap: https://csromania.online/sitemap.xml
+- RSS 2.0 Feed: https://csromania.online/rss.xml
+- Robots Policy: https://csromania.online/robots.txt
+
+## Main Public Sections
+- [Acasă](https://csromania.online/): Prezentare generală, flux live eliminări, servere populare și știri comunitate.
+- [Director de servere](https://csromania.online/servere): Servere live CS 1.6, CS2 și TeamSpeak 3 cu filtrare și comenzi `connect`.
+- [Adaugă server comunitar](https://csromania.online/servere/adauga): Înscriere și verificare server prin cod `CSRO-XXXX`.
+- [Forum comunitar](https://csromania.online/forum): Discuții tehnice AMX Mod X, ReHLDS, ReAPI, hărți, clanuri și turnee.
+- [Membri](https://csromania.online/membri): Profiluri de jucători, statistici K/D și reputație.
+- [Status rețea](https://csromania.online/status): Disponibilitate noduri București, Cluj-Napoca și Frankfurt și istoric incidente.
+- [Căutare](https://csromania.online/cauta): Căutare unificată în servere, forum și membri.
+
+## Repository Documentation
+- [README.md](https://github.com/blgtsc1/cs-romania/blob/main/README.md): Bilingual overview, features, architecture, and setup.
+- [AGENTS.md](https://github.com/blgtsc1/cs-romania/blob/main/AGENTS.md): Instructions and guardrails for AI coding & indexing agents.
+- [SECURITY.md](https://github.com/blgtsc1/cs-romania/blob/main/SECURITY.md): Security policy, API auth, rate limiting, and Firestore PII isolation.
+- [CONTRIBUTING.md](https://github.com/blgtsc1/cs-romania/blob/main/CONTRIBUTING.md): Contributor guidelines and verification commands.
+- [CITATION.cff](https://github.com/blgtsc1/cs-romania/blob/main/CITATION.cff): Machine-readable software citation metadata.
+- [LICENSE](https://github.com/blgtsc1/cs-romania/blob/main/LICENSE): MIT License.

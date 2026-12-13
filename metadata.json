@@ -1,0 +1,6 @@
+{
+  "name": "CS Romania",
+  "description": "Comunitatea CS România — director live de servere CS 1.6, CS2 și TeamSpeak 3 și forum comunitar.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
