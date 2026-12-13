@@ -35,16 +35,20 @@ export async function POST(req: NextRequest) {
   }
 
   let maxPerForum = 1;
+  let reset = false;
   try {
-    const body = (await req.json()) as { maxPerForum?: number };
+    const body = (await req.json()) as { maxPerForum?: number; reset?: boolean };
     if (typeof body?.maxPerForum === 'number' && Number.isFinite(body.maxPerForum)) {
       maxPerForum = body.maxPerForum;
+    }
+    if (body?.reset === true) {
+      reset = true;
     }
   } catch {
     // Empty body is valid
   }
 
-  const result = await syncExternalFeeds({ maxPerForum });
+  const result = await syncExternalFeeds({ maxPerForum, reset });
   return NextResponse.json(result, {
     status: 200,
     headers: { 'Cache-Control': 'no-store' },

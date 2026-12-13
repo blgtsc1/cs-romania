@@ -40,7 +40,7 @@ export const FEED_SOURCES: FeedSourceSpec[] = [
   {
     id: 'steam-cs2',
     name: 'Steam News (CS2)',
-    url: 'https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=730&count=15&maxlength=360&format=json',
+    url: 'https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=730&count=30&maxlength=360&format=json',
     type: 'steam',
     targetForumIds: ['forum-5', 'forum-1', 'forum-2', 'forum-12', 'forum-13'],
     prefix: 'Important',
@@ -50,7 +50,7 @@ export const FEED_SOURCES: FeedSourceSpec[] = [
   {
     id: 'steam-cs16',
     name: 'Steam News (CS 1.6)',
-    url: 'https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=10&count=12&maxlength=360&format=json',
+    url: 'https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=10&count=30&maxlength=360&format=json',
     type: 'steam',
     targetForumIds: ['forum-4', 'forum-6', 'forum-3'],
     prefix: 'Important',
@@ -255,6 +255,11 @@ function extractAtomLink(block: string): string {
   return decodeHtmlEntities(textLink).trim();
 }
 
+function hasUnsupportedScript(text: string): boolean {
+  // Filter out Cyrillic, CJK, Arabic, Hangul, Hiragana/Katakana so Romanian/English CS board stays clean
+  return /[\u0400-\u04FF\u0600-\u06FF\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/.test(text);
+}
+
 function parseXmlFeed(xml: string, type: 'rss' | 'atom', sourceName: string): RawFeedItem[] {
   const items: RawFeedItem[] = [];
   const tag = type === 'rss' ? 'item' : 'entry';
@@ -282,7 +287,7 @@ function parseXmlFeed(xml: string, type: 'rss' | 'atom', sourceName: string): Ra
       ? new Date().toISOString()
       : parsedDate.toISOString();
 
-    if (title.length >= 6 && /^https?:\/\//i.test(url)) {
+    if (title.length >= 6 && /^https?:\/\//i.test(url) && !hasUnsupportedScript(title)) {
       items.push({ title, url, excerpt, publishedAt, sourceName });
     }
   }
@@ -323,7 +328,13 @@ async function fetchFeedSource(source: FeedSourceSpec): Promise<RawFeedItem[]> {
           publishedAt: n.date ? new Date(n.date * 1000).toISOString() : new Date().toISOString(),
           sourceName: source.name,
         }))
-        .filter((i) => i.title.length >= 6 && /^https?:\/\//i.test(i.url));
+        .filter(
+          (i) =>
+            i.title.length >= 6 &&
+            /^https?:\/\//i.test(i.url) &&
+            !hasUnsupportedScript(i.title) &&
+            !hasUnsupportedScript(i.excerpt.slice(0, 80))
+        );
     }
 
     const xml = await res.text();
@@ -400,8 +411,16 @@ async function pingIndexNowForUrls(urls: string[]): Promise<number | null> {
   }
 }
 
-export async function syncExternalFeeds(options?: { maxPerForum?: number }) {
+export async function syncExternalFeeds(options?: { maxPerForum?: number; reset?: boolean }) {
   const maxPerForum = Math.min(3, Math.max(1, options?.maxPerForum ?? 1));
+  if (options?.reset) {
+    saveSyncedForumData({
+      updatedAt: new Date().toISOString(),
+      threads: [],
+      posts: [],
+      seenUrls: [],
+    });
+  }
   const store = loadSyncedForumData();
   const seen = new Set<string>(store.seenUrls);
   const addedPerForum = new Map<string, number>();
