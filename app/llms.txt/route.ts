@@ -40,7 +40,6 @@ export async function GET() {
     `- [Adaugă server comunitar](${SITE_URL}/servere/adauga): Submit and verify community CS 1.6, CS2, or TeamSpeak 3 servers via CSRO-XXXX hostname verification.`,
     `- [Forum comunitar](${SITE_URL}/forum): Technical AMX Mod X, ReHLDS, ReAPI, maps, clans, tournaments, and server administration discussions.`,
     `- [Membri comunitate](${SITE_URL}/membri): Community members directory, rankings, K/D stats, and profiles.`,
-    `- [Status rețea și noduri](${SITE_URL}/status): Real-time network health, uptime tracking, and incident history.`,
     `- [Căutare rapidă](${SITE_URL}/cauta): Unified search across servers, forum threads, and members.`,
     '',
     '## Forum Categories & Boards',

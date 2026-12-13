@@ -55,18 +55,18 @@ export default function ForumThreadListPage() {
     overscan: 6,
   });
 
-  if (isLoading) return <div className="max-w-7xl mx-auto px-4 py-8"><SkeletonList count={5} /></div>;
-  if (isError) return <div className="max-w-7xl mx-auto px-4 py-8"><ErrorRetryState onRetry={() => refetch()} /></div>;
+  if (isLoading) return <div className="max-w-[1400px] mx-auto px-4 py-8"><SkeletonList count={5} /></div>;
+  if (isError) return <div className="max-w-[1400px] mx-auto px-4 py-8"><ErrorRetryState onRetry={() => refetch()} /></div>;
   if (!data?.forum) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-8">
+      <div className="max-w-[1400px] mx-auto px-4 py-8">
         <EmptyState title="Secțiunea de forum nu există" action={<Link href="/forum" className="cs-btn-primary px-4 py-2 text-xs">Înapoi la forum</Link>} />
       </div>
     );
   }
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-3 pb-10 space-y-6">
+    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 pt-3 pb-10 space-y-6">
       <div className="space-y-2">
         <Link href="/forum" className="inline-flex items-center gap-1.5 font-display text-xs uppercase tracking-wider text-[var(--accent)] hover:text-[var(--accent-hover)]">
           <ArrowLeft className="w-3.5 h-3.5" />

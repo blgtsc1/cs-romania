@@ -14,6 +14,7 @@ import { fetchForumIndex } from '@/src/api/client';
 import { ro } from '@/src/i18n/ro';
 import { formatRoRelative } from '@/src/lib/time';
 import { ErrorRetryState, SkeletonList } from '@/src/components/ui/CommonUI';
+import { CommunityShoutbox } from '@/src/components/CommunityShoutbox';
 
 export default function ForumIndexPage() {
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
@@ -28,7 +29,7 @@ export default function ForumIndexPage() {
   const maxPosts = Math.max(1, ...(data?.forums.map((f) => f.postCount) ?? [1]));
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-3 pb-10 space-y-8">
+    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 pt-3 pb-10 space-y-8">
       {/* Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
@@ -55,6 +56,9 @@ export default function ForumIndexPage() {
         <SkeletonList count={5} />
       ) : (
         <>
+          {/* IPS / phpBB Live Shoutbox above Forum Categories */}
+          <CommunityShoutbox onlineCount={Math.max(12, Math.round(data.stats.totalMembers * 0.14))} />
+
           <div className="space-y-9">
             {data.categories.map((cat, catIdx) => {
               const catForums = data.forums.filter((f) => f.categoryId === cat.id);

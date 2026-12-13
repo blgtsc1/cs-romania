@@ -89,7 +89,7 @@ export default function ServerDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-4">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-8 space-y-4">
         <SkeletonCard rows={4} />
         <SkeletonCard rows={5} />
       </div>
@@ -98,7 +98,7 @@ export default function ServerDetailPage() {
 
   if (isError) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-8">
         <ErrorRetryState onRetry={() => refetch()} />
       </div>
     );
@@ -106,7 +106,7 @@ export default function ServerDetailPage() {
 
   if (!server) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-8">
         <EmptyState
           title="Serverul nu a fost găsit"
           action={<Link href="/servere" className="cs-btn-primary px-4 py-2 text-xs">Înapoi la director</Link>}
@@ -119,7 +119,7 @@ export default function ServerDetailPage() {
   const incidents = getMockDb().incidents.filter((i) => i.serverId === server.id);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-8 space-y-6">
       <Link href="/servere" className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]">
         <ArrowLeft className="w-3.5 h-3.5" />
         Înapoi la directorul de servere

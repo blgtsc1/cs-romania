@@ -71,7 +71,6 @@ cs-romania/
 │   ├── servere/                     # Live server browser, details & community submission
 │   ├── forum/                       # Categories, threads, composer
 │   ├── membri/                      # Community members & profiles
-│   ├── status/                      # Network uptime & incident status
 │   └── admin/                       # Staff dashboard & moderation queue
 ├── lib/
 │   ├── rate-limit.ts                # Sliding-window IP rate limiter

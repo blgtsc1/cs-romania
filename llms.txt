@@ -19,7 +19,6 @@
 - [Adaugă server comunitar](https://csromania.online/servere/adauga): Înscriere și verificare server prin cod `CSRO-XXXX`.
 - [Forum comunitar](https://csromania.online/forum): Discuții tehnice AMX Mod X, ReHLDS, ReAPI, hărți, clanuri și turnee.
 - [Membri](https://csromania.online/membri): Profiluri de jucători, statistici K/D și reputație.
-- [Status rețea](https://csromania.online/status): Disponibilitate noduri București, Cluj-Napoca și Frankfurt și istoric incidente.
 - [Căutare](https://csromania.online/cauta): Căutare unificată în servere, forum și membri.
 
 ## Repository Documentation

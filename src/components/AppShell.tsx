@@ -7,7 +7,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
 import { useQuery } from '@tanstack/react-query';
 import {
-  Activity,
   AlertOctagon,
   ArrowUp,
   Bell,
@@ -56,7 +55,6 @@ const TOP_NAV_LINKS = [
   { href: '/servere', label: 'Servere' },
   { href: '/forum', label: 'Forum' },
   { href: '/membri', label: 'Membri' },
-  { href: '/status', label: 'Status' },
 ];
 
 function getBreadcrumbs(pathname: string): Array<{ label: string; href: string }> {
@@ -72,7 +70,6 @@ function getBreadcrumbs(pathname: string): Array<{ label: string; href: string }
     nou: 'Subiect Nou',
     subiect: 'Discuție',
     membri: 'Membri',
-    status: 'Status Rețea',
     cauta: 'Căutare',
     autentificare: 'Autentificare',
     cont: 'Contul Meu',
@@ -208,7 +205,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <H2OParticles />
 
         {/* Top Utility Bar (H2O .top_bar — 1200px centered, 2px top active bar) */}
-        <div className="relative z-20 max-w-[1200px] mx-auto px-4 sm:px-6">
+        <div className="relative z-20 max-w-[1400px] mx-auto px-4 sm:px-6">
           <div className="h-[56px] flex items-center justify-between gap-4">
             <nav className="flex items-center gap-5 sm:gap-7 h-full overflow-x-auto no-scrollbar" aria-label="Navigare principală">
               {TOP_NAV_LINKS.map((item) => {
@@ -350,7 +347,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 CS ROMANIA<span className="h2o-cursor ml-1">_</span>
               </div>
             </Link>
-            <p className="mt-2 text-xs sm:text-sm text-white/45 max-w-2xl mx-auto font-light tracking-wide">
+            <p className="mt-2 text-xs sm:text-sm text-white/45 max-w-4xl mx-auto font-light tracking-wide">
               Comunitatea Counter-Strike din România · Director live CS 1.6, CS2 &amp; TeamSpeak 3 · Forum AMX Mod X &amp; ReHLDS
             </p>
           </div>
@@ -361,7 +358,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           Floating Primary Action Navbar (overlaps bottom of hero -36px)
           Wrapped in H2O's signature 8px orange L-shaped .h2o-corner-wrapper
           ==================================================================== */}
-      <div className="relative z-30 max-w-[1200px] w-full mx-auto px-4 sm:px-6 -mt-9">
+      <div className="relative z-30 max-w-[1400px] w-full mx-auto px-4 sm:px-6 -mt-9">
         <div className="h2o-corner-wrapper">
           <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] min-h-[62px] flex items-center justify-between gap-2 pl-2 sm:pl-4">
             {/* Left Action Items: QUICK LINKS + Servere + Forum */}
@@ -394,7 +391,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         { href: '/forum', label: 'Index Forum AMX / ReHLDS', icon: MessageSquare },
                         { href: '/forum/nou', label: 'Deschide Subiect Nou', icon: BookOpen },
                         { href: '/membri', label: 'Membri & Clasament', icon: Users },
-                        { href: '/status', label: 'Status Rețea & Noduri', icon: Activity },
                         { href: '/cauta', label: 'Căutare Avansată', icon: Search },
                       ].map((entry) => {
                         const Icon = entry.icon;
@@ -572,7 +568,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* H2O Orange Breadcrumbs Bar */}
-      <div className="max-w-[1200px] w-full mx-auto px-4 sm:px-6 pt-5 pb-2">
+      <div className="max-w-[1400px] w-full mx-auto px-4 sm:px-6 pt-5 pb-2">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 font-display text-sm sm:text-base tracking-wide">
           {breadcrumbs.map((crumb, idx) => (
             <React.Fragment key={`${crumb.href}-${idx}`}>
@@ -603,7 +599,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           ==================================================================== */}
       <footer className="mt-8 border-t border-[var(--border-subtle)] bg-[#191919] text-[var(--text-secondary)] pb-20 lg:pb-0">
         {/* Footer Navbar */}
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.05] font-display text-sm tracking-wide">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.05] font-display text-sm tracking-wide">
           <div className="flex items-center gap-1.5">
             <Link href="/" className="text-[var(--accent)] hover:text-[var(--accent-hover)]">
               Acasă
@@ -624,9 +620,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link href="/membri" className="text-[var(--accent)] hover:text-[var(--accent-hover)]">
               Membri
             </Link>
-            <Link href="/status" className="text-[var(--accent)] hover:text-[var(--accent-hover)]">
-              Status
-            </Link>
             <a href="/llms.txt" className="text-[var(--accent)] hover:text-[var(--accent-hover)] font-mono text-xs">
               llms.txt
             </a>
@@ -642,7 +635,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Social & Bidirectional Entity Graph Circular Icons Strip (H2O style) */}
         <div className="py-7 border-b border-white/[0.04]">
-          <div className="max-w-[1200px] mx-auto px-4 flex flex-wrap items-center justify-center gap-4">
+          <div className="max-w-[1400px] mx-auto px-4 flex flex-wrap items-center justify-center gap-4">
             <a
               href={ENTITY_LINKS.githubRepo}
               rel="me noopener noreferrer"
@@ -734,7 +727,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             { href: '/servere', label: ro.nav.servers, icon: Server },
             { href: '/forum', label: ro.nav.forum, icon: MessageSquare },
             { href: '/membri', label: ro.nav.members, icon: Users },
-            { href: '/status', label: ro.nav.status, icon: Activity },
+            { href: '/cauta', label: ro.nav.search, icon: Search },
           ].map((item) => {
             const Icon = item.icon;
             const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);

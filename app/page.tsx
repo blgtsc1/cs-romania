@@ -5,7 +5,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useQuery } from '@tanstack/react-query';
 import {
-  Activity,
   BarChart3,
   ChevronRight,
   Copy,
@@ -22,6 +21,7 @@ import { MAP_GRADIENTS } from '@/src/data/seed';
 import { ro } from '@/src/i18n/ro';
 import { formatRoDate, formatRoRelative } from '@/src/lib/time';
 import { CountUpNumber, ErrorRetryState, SkeletonCard } from '@/src/components/ui/CommonUI';
+import { CommunityShoutbox } from '@/src/components/CommunityShoutbox';
 
 export default function HomePage() {
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
@@ -48,7 +48,7 @@ export default function HomePage() {
   const maxForumPosts = Math.max(1, ...featuredForums.map((f) => f.postCount));
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-3 pb-8 space-y-8">
+    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 pt-3 pb-8 space-y-8">
       {/* Live Kill Feed Strip */}
       {data && data.killFeed.length > 0 && (
         <section
@@ -81,6 +81,11 @@ export default function HomePage() {
         </div>
       ) : (
         <>
+          {/* ================================================================
+              IPS / phpBB STYLE LIVE COMMUNITY SHOUTBOX / CHATBOX
+              ================================================================ */}
+          <CommunityShoutbox onlineCount={data.onlineMembers.length} />
+
           {/* ================================================================
               PANEL 01: TOP SERVERE LIVE (H2O phpBB Category Style)
               ================================================================ */}
@@ -487,10 +492,6 @@ export default function HomePage() {
                     <Link href="/servere/adauga" className="cs-btn-primary px-3.5 py-1.5 text-xs inline-flex items-center gap-1.5">
                       <Server className="w-3.5 h-3.5" />
                       Adaugă Server
-                    </Link>
-                    <Link href="/status" className="cs-btn-secondary px-3.5 py-1.5 text-xs inline-flex items-center gap-1.5">
-                      <Activity className="w-3.5 h-3.5 text-[var(--accent)]" />
-                      Status Rețea
                     </Link>
                   </div>
                 </div>
