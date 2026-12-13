@@ -11,7 +11,7 @@ import {
 } from '@/lib/site-config';
 
 export const viewport: Viewport = {
-  themeColor: '#0f1115',
+  themeColor: '#1e1e1e',
   width: 'device-width',
   initialScale: 1,
 };

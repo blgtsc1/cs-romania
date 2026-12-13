@@ -60,9 +60,8 @@ export const useAppStore = create<AppState>()(
       setTheme: (theme) => set({ theme, themeInitialized: true }),
       initThemeFromSystem: () => {
         if (get().themeInitialized || typeof window === 'undefined') return;
-        const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
         set({
-          theme: prefersLight ? 'clean-light' : 'tactical-dark',
+          theme: 'tactical-dark',
           themeInitialized: true,
         });
       },

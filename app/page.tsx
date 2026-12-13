@@ -1,33 +1,41 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useQuery } from '@tanstack/react-query';
-import { motion } from 'motion/react';
 import {
-  ArrowRight,
+  Activity,
+  BarChart3,
+  ChevronRight,
   Copy,
-  Crosshair,
+  HelpCircle,
   MessageSquare,
+  Minus,
   Plus,
   Server,
-  ShieldCheck,
   Users,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { fetchOverviewData } from '@/src/api/client';
+import { fetchForumIndex, fetchOverviewData } from '@/src/api/client';
 import { MAP_GRADIENTS } from '@/src/data/seed';
 import { ro } from '@/src/i18n/ro';
 import { formatRoDate, formatRoRelative } from '@/src/lib/time';
-import { useAppStore } from '@/src/store/useAppStore';
 import { CountUpNumber, ErrorRetryState, SkeletonCard } from '@/src/components/ui/CommonUI';
 
 export default function HomePage() {
-  const theme = useAppStore((s) => s.theme);
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  const toggleSection = (key: string) =>
+    setCollapsed((prev) => ({ ...prev, [key]: !prev[key] }));
+
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['overview'],
     queryFn: fetchOverviewData,
+  });
+
+  const { data: forumIndex } = useQuery({
+    queryKey: ['forum-index'],
+    queryFn: fetchForumIndex,
   });
 
   const copyConnect = (ip: string, port: number, game: string) => {
@@ -36,333 +44,344 @@ export default function HomePage() {
     toast.success(`${ro.servers.copied}: ${cmd}`);
   };
 
+  const featuredForums = forumIndex?.forums.slice(0, 5) ?? [];
+  const maxForumPosts = Math.max(1, ...featuredForums.map((f) => f.postCount));
+
   return (
-    <div className="space-y-12">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-[var(--border-subtle)]">
-        <div className="absolute inset-0">
-          <Image
-            src="/images/hero-arena.jpg"
-            alt="Arena CS Romania"
-            fill
-            priority
-            referrerPolicy="no-referrer"
-            className="object-cover opacity-30 dark:opacity-35"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg-canvas)] via-[var(--bg-canvas)]/88 to-[var(--bg-canvas)]/50" />
-          {theme === 'neon-cyber' && (
-            <div
-              className="neon-hero-mesh absolute -inset-12 opacity-40 pointer-events-none"
-              style={{
-                background:
-                  'radial-gradient(circle at 25% 35%, rgba(168,85,247,0.45), transparent 45%), radial-gradient(circle at 75% 60%, rgba(34,211,238,0.35), transparent 45%)',
-              }}
-            />
-          )}
-        </div>
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35 }}
-            className="max-w-3xl space-y-6"
-          >
-            <p className="text-xs font-medium text-[var(--accent)] tracking-wide">
-              csromania.online · CS 1.6 · CS2 · TeamSpeak 3
-            </p>
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[var(--text-primary)] [text-wrap:balance]">
-              {ro.hero.title}
-            </h1>
-            <p className="text-base sm:text-lg text-[var(--text-secondary)] max-w-2xl leading-relaxed">
-              {ro.hero.subtitle}
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Link
-                href="/servere"
-                className="cs-btn-primary inline-flex items-center gap-2 px-5 py-3 text-sm whitespace-nowrap"
-              >
-                <Server className="w-4 h-4" />
-                {ro.hero.ctaServers}
-              </Link>
-              <Link
-                href="/servere/adauga"
-                className="cs-btn-secondary inline-flex items-center gap-2 px-5 py-3 text-sm whitespace-nowrap"
-              >
-                <Plus className="w-4 h-4" />
-                {ro.hero.ctaAddServer}
-              </Link>
-              <Link
-                href="/forum"
-                className="cs-btn-secondary inline-flex items-center gap-2 px-5 py-3 text-sm whitespace-nowrap"
-              >
-                {ro.hero.ctaForum}
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Scrolling Live Kill Feed Ticker */}
+    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-3 pb-8 space-y-8">
+      {/* Live Kill Feed Strip */}
       {data && data.killFeed.length > 0 && (
         <section
           aria-label="Flux live eliminări"
-          className="border-y border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden py-2.5"
+          className="cs-card overflow-hidden py-2.5 border-l-2 border-l-[var(--accent)]"
         >
           <div className="ticker-track gap-8 text-xs font-mono">
             {[...data.killFeed, ...data.killFeed].map((ev, i) => (
               <div key={`${ev.id}-${i}`} className="flex items-center gap-2 whitespace-nowrap text-[var(--text-secondary)]">
                 <span className="text-[var(--text-muted)]">[{ev.serverName}]</span>
                 <span className="font-semibold text-[var(--text-primary)]">{ev.killer}</span>
-                <span className="text-[var(--accent)]">
+                <span className="text-[var(--accent)] font-semibold">
                   [{ev.weapon}{ev.headshot ? ' HS' : ''}]
                 </span>
                 <span>{ev.victim}</span>
-                <span aria-hidden="true" className="text-[var(--border-subtle)] ml-4">·</span>
+                <span aria-hidden="true" className="text-white/20 ml-4">{'//'}</span>
               </div>
             ))}
           </div>
         </section>
       )}
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-12">
-        {/* Bento Live KPI Grid */}
-        {isError ? (
-          <ErrorRetryState onRetry={() => refetch()} />
-        ) : isLoading || !data ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <SkeletonCard key={i} rows={2} />
-            ))}
-          </div>
-        ) : (
-          <>
-            <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Statistici live">
-              <div className="cs-card p-5 space-y-1">
-                <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
-                  <span>Jucători online acum</span>
-                  <span className="w-2 h-2 rounded-full bg-[var(--success)] animate-pulse" aria-hidden="true" />
+      {isError ? (
+        <ErrorRetryState onRetry={() => refetch()} />
+      ) : isLoading || !data ? (
+        <div className="space-y-4">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <SkeletonCard key={i} rows={3} />
+          ))}
+        </div>
+      ) : (
+        <>
+          {/* ================================================================
+              PANEL 01: TOP SERVERE LIVE (H2O phpBB Category Style)
+              ================================================================ */}
+          <section className="cs-card overflow-hidden" aria-label="Top servere live">
+            <div className="h2o-cat-header flex items-stretch justify-between">
+              <div className="flex items-center min-w-0">
+                <div className="h2o-forum-id w-[56px] min-h-[54px] shrink-0 flex items-center justify-center">
+                  01
                 </div>
-                <div className="text-3xl font-bold text-[var(--text-primary)]">
-                  <CountUpNumber value={data.stats.playersOnline} />
-                </div>
-                <p className="text-xs text-[var(--text-muted)]">Actualizat live la 3–5 secunde</p>
-              </div>
-              <div className="cs-card p-5 space-y-1">
-                <div className="text-xs text-[var(--text-muted)]">Membri înregistrați</div>
-                <div className="text-3xl font-bold text-[var(--text-primary)]">
-                  <CountUpNumber value={data.stats.totalMembers} />
-                </div>
-                <p className="text-xs text-[var(--text-muted)]">{data.onlineMembers.length} membri activi acum</p>
-              </div>
-              <div className="cs-card p-5 space-y-1">
-                <div className="text-xs text-[var(--text-muted)]">Subiecte noi astăzi</div>
-                <div className="text-3xl font-bold text-[var(--text-primary)]">
-                  <CountUpNumber value={data.stats.threadsToday} />
-                </div>
-                <p className="text-xs text-[var(--text-muted)]">8 categorii · 24 secțiuni forum</p>
-              </div>
-              <div className="cs-card p-5 space-y-1">
-                <div className="text-xs text-[var(--text-muted)]">Disponibilitate rețea</div>
-                <div className="text-3xl font-bold text-[var(--success)]">
-                  <CountUpNumber value={data.stats.avgUptime} suffix="%" />
-                </div>
-                <p className="text-xs text-[var(--text-muted)]">București · Cluj-Napoca · Frankfurt</p>
-              </div>
-            </section>
-
-            {/* Bento Main Grid: Top Servers + Latest Forum Threads */}
-            <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              {/* Top Servers Right Now */}
-              <div className="lg:col-span-7 cs-card p-5 sm:p-6 space-y-4">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <h2 className="font-display text-xl font-bold text-[var(--text-primary)]">
-                      Top servere chiar acum
-                    </h2>
-                    <p className="text-xs text-[var(--text-muted)]">
-                      Ordine live după numărul de jucători conectați
-                    </p>
-                  </div>
-                  <Link href="/servere" className="text-xs font-medium text-[var(--accent)] hover:underline whitespace-nowrap">
-                    Toate serverele →
+                <div className="px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+                  <Link
+                    href="/servere"
+                    className="font-display text-lg font-medium uppercase tracking-[0.06em] text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors"
+                  >
+                    Top Servere Live — CS 1.6 · CS2 · TeamSpeak 3
                   </Link>
+                  <span className="hidden sm:inline text-xs text-[var(--text-muted)]">
+                    Ordine live după jucători conectați
+                  </span>
                 </div>
+              </div>
 
-                <div className="divide-y divide-[var(--border-subtle)]">
-                  {data.topServers.map((srv) => {
-                    const fillPct = Math.round((srv.playersOnline / Math.max(1, srv.maxPlayers)) * 100);
-                    return (
-                      <div key={srv.id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div
-                            className="w-14 h-10 rounded-[var(--radius-btn)] shrink-0 flex items-end p-1 text-[10px] font-mono text-white font-semibold"
-                            style={{ background: MAP_GRADIENTS[srv.currentMap] ?? MAP_GRADIENTS.de_dust2 }}
-                          >
-                            <span className="truncate">{srv.currentMap}</span>
-                          </div>
-                          <div className="min-w-0">
-                            <Link
-                              href={`/servere/${srv.id}`}
-                              className="text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent)] truncate block"
-                            >
-                              {srv.name}
-                            </Link>
-                            <div className="text-xs text-[var(--text-muted)] flex items-center gap-2 font-mono">
-                              <span>{srv.ip}:{srv.port}</span>
-                              <span>·</span>
-                              <span>{srv.ping} ms</span>
-                              <span>·</span>
-                              <span>{srv.region}</span>
-                            </div>
-                          </div>
+              <div className="flex items-center gap-2 pr-3 shrink-0">
+                <Link
+                  href="/servere"
+                  className="hidden md:inline-flex items-center gap-1 font-display text-xs font-semibold uppercase tracking-wider text-[var(--accent)] hover:text-[var(--accent-hover)] px-2"
+                >
+                  Toate serverele →
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => toggleSection('servers')}
+                  aria-label="Restrânge sau extinde Top Servere"
+                  className="w-8 h-8 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--accent)] cursor-pointer"
+                >
+                  {collapsed.servers ? <Plus className="w-4 h-4" /> : <Minus className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            {!collapsed.servers && (
+              <div className="divide-y divide-[var(--border-subtle)]">
+                {data.topServers.map((srv) => {
+                  const fillPct = Math.round((srv.playersOnline / Math.max(1, srv.maxPlayers)) * 100);
+                  const isHot = fillPct >= 60;
+                  return (
+                    <div
+                      key={srv.id}
+                      className="px-4 sm:px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-black/10 transition-colors"
+                    >
+                      {/* Left: H2O Chevron + Map Badge + Title/Meta */}
+                      <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                        <ChevronRight
+                          className={`w-5 h-5 shrink-0 ${
+                            isHot ? 'text-[var(--accent)]' : 'text-white/25'
+                          }`}
+                          strokeWidth={3}
+                        />
+                        <div
+                          className="w-16 h-11 shrink-0 flex items-end p-1 text-[10px] font-mono text-white font-semibold border border-white/10"
+                          style={{ background: MAP_GRADIENTS[srv.currentMap] ?? MAP_GRADIENTS.de_dust2 }}
+                        >
+                          <span className="truncate drop-shadow">{srv.currentMap}</span>
                         </div>
-
-                        <div className="flex items-center gap-3 shrink-0">
-                          <div className="w-24 space-y-1">
-                            <div className="flex justify-between text-xs font-mono tabular-nums">
-                              <span className="text-[var(--text-primary)] font-semibold">
-                                {srv.playersOnline}/{srv.maxPlayers}
-                              </span>
-                              <span className="text-[var(--text-muted)]">{fillPct}%</span>
-                            </div>
-                            <div className="h-1.5 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
-                              <div className="h-full bg-[var(--accent)]" style={{ width: `${fillPct}%` }} />
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => copyConnect(srv.ip, srv.port, srv.game)}
-                            aria-label={`Copiază adresa ${srv.name}`}
-                            className="cs-btn-secondary p-2"
+                        <div className="min-w-0">
+                          <Link
+                            href={`/servere/${srv.id}`}
+                            className="font-display text-base sm:text-lg font-bold uppercase tracking-wide text-[var(--accent)] hover:text-[var(--accent-hover)] transition-colors block truncate"
                           >
-                            <Copy className="w-3.5 h-3.5" />
-                          </button>
+                            {srv.name}
+                          </Link>
+                          <div className="text-xs text-[var(--text-muted)] flex flex-wrap items-center gap-2 mt-0.5 font-mono">
+                            <span className="text-[var(--text-secondary)]">{srv.ip}:{srv.port}</span>
+                            <span>{'//'}</span>
+                            <span>{srv.game.toUpperCase()}</span>
+                            <span>{'//'}</span>
+                            <span>{srv.region}</span>
+                          </div>
                         </div>
                       </div>
-                    );
-                  })}
+
+                      {/* Right: H2O Metric Columns (JUCĂTORI, PING, POPULARITATE + CONNECT) */}
+                      <div className="flex flex-wrap sm:flex-nowrap items-center justify-between lg:justify-end gap-5 sm:gap-7 shrink-0 pl-8 lg:pl-0">
+                        <div className="w-24">
+                          <div className="font-display text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                            Jucători
+                          </div>
+                          <div className="font-display text-2xl font-bold leading-tight text-[var(--text-secondary)] tabular-nums">
+                            {srv.playersOnline}
+                            <span className="text-sm font-normal text-[var(--text-muted)]">/{srv.maxPlayers}</span>
+                          </div>
+                        </div>
+
+                        <div className="w-16">
+                          <div className="font-display text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                            Ping
+                          </div>
+                          <div className="font-display text-2xl font-bold leading-tight text-[var(--text-secondary)] tabular-nums">
+                            {srv.ping}
+                            <span className="text-xs font-normal text-[var(--text-muted)] ml-0.5">ms</span>
+                          </div>
+                        </div>
+
+                        <div className="w-32 space-y-1.5">
+                          <div className="font-display text-[11px] uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1">
+                            <span>Popularitate</span>
+                            <HelpCircle className="w-3 h-3 opacity-60" />
+                          </div>
+                          <div className="h2o-pop-track">
+                            <div className="h2o-pop-fill" style={{ width: `${Math.max(8, fillPct)}%` }} />
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => copyConnect(srv.ip, srv.port, srv.game)}
+                          aria-label={`Copiază adresa ${srv.name}`}
+                          className="cs-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs cursor-pointer"
+                        >
+                          <Copy className="w-3.5 h-3.5 text-[var(--accent)]" />
+                          <span>Connect</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* ================================================================
+              PANEL 02: FORUM COMUNITAR (Exact H2O Category Rows + Recent Threads)
+              ================================================================ */}
+          <section className="cs-card overflow-hidden" aria-label="Forum comunitar">
+            <div className="h2o-cat-header flex items-stretch justify-between">
+              <div className="flex items-center min-w-0">
+                <div className="h2o-forum-id w-[56px] min-h-[54px] shrink-0 flex items-center justify-center">
+                  02
+                </div>
+                <div className="px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+                  <Link
+                    href="/forum"
+                    className="font-display text-lg font-medium uppercase tracking-[0.06em] text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors"
+                  >
+                    Forum Comunitar — AMX Mod X · ReHLDS · Servere
+                  </Link>
                 </div>
               </div>
 
-              {/* Latest Forum Threads & Members Online */}
-              <div className="lg:col-span-5 space-y-6">
-                <div className="cs-card p-5 sm:p-6 space-y-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <h2 className="font-display text-xl font-bold text-[var(--text-primary)]">
-                      Ultimele subiecte pe forum
-                    </h2>
-                    <Link href="/forum" className="text-xs font-medium text-[var(--accent)] hover:underline whitespace-nowrap">
-                      Deschide forumul →
-                    </Link>
+              <div className="flex items-center gap-2 pr-3 shrink-0">
+                <Link
+                  href="/forum"
+                  className="hidden md:inline-flex items-center gap-1 font-display text-xs font-semibold uppercase tracking-wider text-[var(--accent)] hover:text-[var(--accent-hover)] px-2"
+                >
+                  Deschide forumul →
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => toggleSection('forum')}
+                  aria-label="Restrânge sau extinde Forum"
+                  className="w-8 h-8 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--accent)] cursor-pointer"
+                >
+                  {collapsed.forum ? <Plus className="w-4 h-4" /> : <Minus className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            {!collapsed.forum && (
+              <div className="divide-y divide-[var(--border-subtle)]">
+                {featuredForums.map((forum, idx) => {
+                  const popPct = Math.max(14, Math.min(100, Math.round((forum.postCount / maxForumPosts) * 100)));
+                  const isUnread = idx % 2 === 0;
+                  return (
+                    <div
+                      key={forum.id}
+                      className="px-4 sm:px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-black/10 transition-colors"
+                    >
+                      <div className="flex items-start gap-3.5 min-w-0 flex-1">
+                        <ChevronRight
+                          className={`w-5 h-5 mt-1 shrink-0 ${
+                            isUnread ? 'text-[var(--accent)]' : 'text-white/25'
+                          }`}
+                          strokeWidth={3}
+                        />
+                        <div className="min-w-0">
+                          <Link
+                            href={`/forum/${forum.id}`}
+                            className="font-display text-base sm:text-lg font-bold uppercase tracking-wide text-[var(--accent)] hover:text-[var(--accent-hover)] transition-colors block"
+                          >
+                            {forum.name}
+                          </Link>
+                          <p className="text-xs text-[var(--text-muted)] mt-0.5 line-clamp-2">
+                            {forum.description}
+                          </p>
+                          {forum.lastPost && (
+                            <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+                              <span className="text-[var(--text-muted)]">Ultimul mesaj:</span>
+                              <Link
+                                href={`/forum/subiect/${forum.lastPost.threadId}`}
+                                className="px-2 py-0.5 bg-black/20 text-[var(--accent)] hover:text-[var(--accent-hover)] truncate max-w-[280px]"
+                              >
+                                {forum.lastPost.threadTitle}
+                              </Link>
+                              <span className="text-[var(--text-muted)]">
+                                de {forum.lastPost.authorUsername} · {formatRoRelative(forum.lastPost.createdAt)}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between lg:justify-end gap-6 sm:gap-8 shrink-0 pl-8 lg:pl-0">
+                        <div className="w-20">
+                          <div className="font-display text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                            Subiecte
+                          </div>
+                          <div className="font-display text-2xl font-bold leading-tight text-[var(--text-secondary)] tabular-nums">
+                            {forum.threadCount}
+                          </div>
+                        </div>
+
+                        <div className="w-20">
+                          <div className="font-display text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                            Postări
+                          </div>
+                          <div className="font-display text-2xl font-bold leading-tight text-[var(--text-secondary)] tabular-nums">
+                            {forum.postCount}
+                          </div>
+                        </div>
+
+                        <div className="w-36 space-y-1.5">
+                          <div className="font-display text-[11px] uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1">
+                            <span>Popularitate</span>
+                            <HelpCircle className="w-3 h-3 opacity-60" />
+                          </div>
+                          <div className="h2o-pop-track">
+                            <div className="h2o-pop-fill" style={{ width: `${popPct}%` }} />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+
+                {/* Latest Threads Sub-strip */}
+                <div className="px-4 sm:px-5 py-3.5 bg-black/15">
+                  <div className="font-display text-xs uppercase tracking-wider text-[var(--text-muted)] mb-2">
+                    Subiecte active recent:
                   </div>
-                  <div className="divide-y divide-[var(--border-subtle)]">
-                    {data.latestThreads.map((thr) => (
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                    {data.latestThreads.slice(0, 3).map((thr) => (
                       <Link
                         key={thr.id}
                         href={`/forum/subiect/${thr.id}`}
-                        className="block py-3 hover:opacity-90 transition-opacity"
+                        className="flex items-center gap-2 px-3 py-2 bg-black/20 hover:bg-black/35 border border-white/[0.04] transition-colors text-xs"
                       >
-                        <div className="text-sm font-medium text-[var(--text-primary)] line-clamp-1">
-                          {thr.prefix && (
-                            <span className="text-[var(--accent)] font-mono text-xs mr-1.5">[{thr.prefix}]</span>
-                          )}
+                        <MessageSquare className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
+                        <span className="truncate text-[var(--accent)] hover:text-[var(--accent-hover)] font-medium">
+                          {thr.prefix ? `[${thr.prefix}] ` : ''}
                           {thr.title}
-                        </div>
-                        <div className="mt-1 flex items-center gap-2 text-xs text-[var(--text-muted)]">
-                          <span>{thr.authorUsername}</span>
-                          <span>·</span>
-                          <span className="tabular-nums">{thr.replyCount} răspunsuri</span>
-                          <span>·</span>
-                          <span>{formatRoRelative(thr.lastReplyAt)}</span>
-                        </div>
+                        </span>
                       </Link>
                     ))}
                   </div>
                 </div>
+              </div>
+            )}
+          </section>
 
-                <div className="cs-card p-5 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h2 className="font-display text-xl font-bold flex items-center gap-2">
-                      <Users className="w-4 h-4 text-[var(--accent)]" />
-                      Membri online ({data.onlineMembers.length})
-                    </h2>
-                    <Link href="/membri" className="text-xs text-[var(--accent)] hover:underline">
-                      Toți →
-                    </Link>
-                  </div>
-                  <div className="flex flex-wrap gap-x-3 gap-y-2 text-xs">
-                    {data.onlineMembers.map((m) => (
-                      <Link
-                        key={m.id}
-                        href={`/membri/${m.username}`}
-                        className={`hover:underline ${
-                          m.role === 'admin'
-                            ? 'text-[var(--accent)] font-semibold'
-                            : m.role === 'moderator'
-                              ? 'text-[var(--accent-2)] font-medium'
-                              : 'text-[var(--text-secondary)]'
-                        }`}
-                      >
-                        {m.username}
-                      </Link>
-                    ))}
-                  </div>
-                  <p className="text-[11px] text-[var(--text-muted)] pt-2 border-t border-[var(--border-subtle)]">
-                    Legendă: <span className="text-[var(--accent)] font-semibold">Admin</span> ·{' '}
-                    <span className="text-[var(--accent-2)] font-medium">Moderator</span> · Membru
-                  </p>
+          {/* ================================================================
+              PANEL 03: ȘTIRI & ANUNȚURI COMUNITATE
+              ================================================================ */}
+          <section className="cs-card overflow-hidden" aria-label="Știri și anunțuri">
+            <div className="h2o-cat-header flex items-stretch justify-between">
+              <div className="flex items-center min-w-0">
+                <div className="h2o-forum-id w-[56px] min-h-[54px] shrink-0 flex items-center justify-center">
+                  03
+                </div>
+                <div className="px-4 py-3 flex items-center gap-3">
+                  <h2 className="font-display text-lg font-medium uppercase tracking-[0.06em] text-[var(--text-primary)]">
+                    Știri &amp; Anunțuri CS Romania
+                  </h2>
                 </div>
               </div>
-            </section>
+              <button
+                type="button"
+                onClick={() => toggleSection('news')}
+                aria-label="Restrânge sau extinde Știri"
+                className="w-10 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--accent)] cursor-pointer mr-1"
+              >
+                {collapsed.news ? <Plus className="w-4 h-4" /> : <Minus className="w-4 h-4" />}
+              </button>
+            </div>
 
-            {/* Feature Highlights: Live Monitoring, Forum, Community Directory */}
-            <section className="grid grid-cols-1 md:grid-cols-3 gap-6 cs-reveal">
-              <div className="cs-card p-6 space-y-3">
-                <Crosshair className="w-6 h-6 text-[var(--accent)]" />
-                <h3 className="font-display text-xl font-bold">Monitorizare CS 1.6, CS2 și TS3</h3>
-                <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                  Statistici live la 5 secunde, grafice 24h de jucători, rotație hărți, ping real și conectare rapidă pentru serverele din România.
-                </p>
-                <Link href="/servere" className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline">
-                  Explorează serverele <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-              <div className="cs-card p-6 space-y-3">
-                <MessageSquare className="w-6 h-6 text-[var(--accent)]" />
-                <h3 className="font-display text-xl font-bold">Forum AMX Mod X, ReHLDS și ReAPI</h3>
-                <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                  Secțiuni dedicate pentru configurări tehnice, pluginuri, hărți, cereri de unban, clanuri și discuții zilnice ale comunității.
-                </p>
-                <Link href="/forum" className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline">
-                  Intră pe forum <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-              <div className="cs-card p-6 space-y-3">
-                <ShieldCheck className="w-6 h-6 text-[var(--accent)]" />
-                <h3 className="font-display text-xl font-bold">Director de servere al comunității</h3>
-                <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                  Adaugă serverul tău de CS 1.6, CS2 sau TS3, confirmă proprietatea în 3 secunde prin codul <code className="font-mono text-xs">CSRO-XXXX</code> și urmărește statistici 24/7.
-                </p>
-                <Link href="/servere/adauga" className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline">
-                  Înscrie serverul tău <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </section>
-
-            {/* News & Announcements (full width 3-column grid) */}
-            <section className="space-y-4 cs-reveal">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="font-display text-2xl font-bold">Știri și anunțuri</h2>
-                <Link href="/forum" className="text-xs font-medium text-[var(--accent)] hover:underline">
-                  Discuții pe forum →
-                </Link>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {!collapsed.news && (
+              <div className="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-3 gap-4">
                 {data.news.slice(0, 3).map((item) => (
-                  <article key={item.id} className="cs-card overflow-hidden flex flex-col">
+                  <article
+                    key={item.id}
+                    className="bg-black/20 border border-white/[0.05] flex flex-col overflow-hidden hover:border-[var(--accent)]/50 transition-colors"
+                  >
                     <div className="relative h-36">
                       <Image
                         src={item.coverUrl || '/images/hero-arena.jpg'}
@@ -371,28 +390,145 @@ export default function HomePage() {
                         referrerPolicy="no-referrer"
                         className="object-cover"
                       />
+                      <span className="absolute top-2 left-2 px-2 py-0.5 text-[10px] font-display font-bold uppercase tracking-wider bg-[var(--accent)] text-white">
+                        {item.category}
+                      </span>
                     </div>
-                    <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
+                    <div className="p-4 flex-1 flex flex-col justify-between space-y-2.5">
                       <div className="space-y-1.5">
-                        <div className="text-xs text-[var(--text-muted)]">
-                          {item.category} · {formatRoDate(item.publishedAt)}
+                        <div className="text-[11px] font-mono text-[var(--text-muted)]">
+                          {formatRoDate(item.publishedAt)} · de {item.authorUsername}
                         </div>
-                        <h3 className="text-sm font-semibold text-[var(--text-primary)] leading-snug">
+                        <h3 className="font-display text-base font-bold uppercase tracking-wide text-[var(--text-primary)] leading-snug">
                           {item.title}
                         </h3>
-                        <p className="text-xs text-[var(--text-secondary)] line-clamp-3">
+                        <p className="text-xs text-[var(--text-muted)] line-clamp-3 leading-relaxed">
                           {item.excerpt}
                         </p>
                       </div>
-                      <div className="text-xs text-[var(--text-muted)]">de {item.authorUsername}</div>
                     </div>
                   </article>
                 ))}
               </div>
-            </section>
-          </>
-        )}
-      </div>
+            )}
+          </section>
+
+          {/* ================================================================
+              H2O STANDALONE STATISTICS STRIP (.stat-block.statistics)
+              ================================================================ */}
+          <section
+            aria-label="Statistici globale"
+            className="cs-card px-5 py-5 text-center font-display text-sm sm:text-base font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)] flex flex-wrap items-center justify-center gap-x-5 gap-y-2"
+          >
+            <span>
+              Jucători Online{' '}
+              <strong className="text-[var(--text-primary)] text-lg tabular-nums ml-1">
+                <CountUpNumber value={data.stats.playersOnline} />
+              </strong>
+            </span>
+            <span className="text-white/20">•</span>
+            <span>
+              Subiecte Astăzi{' '}
+              <strong className="text-[var(--text-primary)] text-lg tabular-nums ml-1">
+                <CountUpNumber value={data.stats.threadsToday} />
+              </strong>
+            </span>
+            <span className="text-white/20">•</span>
+            <span>
+              Total Membri{' '}
+              <strong className="text-[var(--text-primary)] text-lg tabular-nums ml-1">
+                <CountUpNumber value={data.stats.totalMembers} />
+              </strong>
+            </span>
+            <span className="text-white/20">•</span>
+            <span>
+              Uptime Rețea{' '}
+              <strong className="text-[var(--accent)] text-lg tabular-nums ml-1">
+                <CountUpNumber value={data.stats.avgUptime} suffix="%" />
+              </strong>
+            </span>
+          </section>
+
+          {/* ================================================================
+              PANEL 04: INFORMAȚII & CINE ESTE ONLINE (H2O Bottom Info Panel)
+              ================================================================ */}
+          <section className="cs-card overflow-hidden" aria-label="Informații și membri online">
+            <div className="h2o-cat-header flex items-stretch justify-between">
+              <div className="flex items-center min-w-0">
+                <div className="h2o-forum-id w-[56px] min-h-[54px] shrink-0 flex items-center justify-center">
+                  <BarChart3 className="w-5 h-5 text-[var(--accent)]" />
+                </div>
+                <div className="px-4 py-3">
+                  <h2 className="font-display text-lg font-medium uppercase tracking-[0.06em] text-[var(--text-primary)]">
+                    Informații &amp; Cine este online
+                  </h2>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => toggleSection('info')}
+                aria-label="Restrânge sau extinde Informații"
+                className="w-10 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--accent)] cursor-pointer mr-1"
+              >
+                {collapsed.info ? <Plus className="w-4 h-4" /> : <Minus className="w-4 h-4" />}
+              </button>
+            </div>
+
+            {!collapsed.info && (
+              <div className="p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+                    <Users className="w-4 h-4 text-[var(--accent)]" />
+                    <span>
+                      În total sunt <strong className="text-[var(--text-primary)]">{data.onlineMembers.length}</strong> membri activi acum pe platformă (București · Cluj-Napoca · Frankfurt).
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Link href="/servere/adauga" className="cs-btn-primary px-3.5 py-1.5 text-xs inline-flex items-center gap-1.5">
+                      <Server className="w-3.5 h-3.5" />
+                      Adaugă Server
+                    </Link>
+                    <Link href="/status" className="cs-btn-secondary px-3.5 py-1.5 text-xs inline-flex items-center gap-1.5">
+                      <Activity className="w-3.5 h-3.5 text-[var(--accent)]" />
+                      Status Rețea
+                    </Link>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-xs">
+                  {data.onlineMembers.map((m) => (
+                    <Link
+                      key={m.id}
+                      href={`/membri/${m.username}`}
+                      className={`hover:underline ${
+                        m.role === 'admin'
+                          ? 'text-[#ff3d00] font-bold'
+                          : m.role === 'moderator'
+                            ? 'text-[#4caf50] font-semibold'
+                            : 'text-[var(--accent)]'
+                      }`}
+                    >
+                      {m.username}
+                    </Link>
+                  ))}
+                </div>
+
+                <div className="pt-3 border-t border-[var(--border-subtle)] text-xs text-[var(--text-muted)] flex flex-wrap items-center justify-between gap-2">
+                  <span>
+                    Legendă:{' '}
+                    <span className="text-[#ff3d00] font-bold">Administratori</span> ·{' '}
+                    <span className="text-[#4caf50] font-semibold">Moderatori Globali</span> ·{' '}
+                    <span className="text-[var(--accent)]">Membri Înregistrați</span>
+                  </span>
+                  <Link href="/membri" className="text-[var(--accent)] hover:text-[var(--accent-hover)] font-display uppercase tracking-wider text-xs">
+                    Vezi toți membrii →
+                  </Link>
+                </div>
+              </div>
+            )}
+          </section>
+        </>
+      )}
     </div>
   );
 }

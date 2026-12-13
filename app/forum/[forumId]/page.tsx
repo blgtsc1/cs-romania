@@ -66,16 +66,16 @@ export default function ForumThreadListPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-3 pb-10 space-y-6">
       <div className="space-y-2">
-        <Link href="/forum" className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+        <Link href="/forum" className="inline-flex items-center gap-1.5 font-display text-xs uppercase tracking-wider text-[var(--accent)] hover:text-[var(--accent-hover)]">
           <ArrowLeft className="w-3.5 h-3.5" />
           Înapoi la indexul forumului
         </Link>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <h1 className="font-display text-3xl font-bold">{data.forum.name}</h1>
-            <p className="text-sm text-[var(--text-secondary)]">{data.forum.description}</p>
+            <h1 className="font-display text-3xl font-bold uppercase tracking-wide">{data.forum.name}</h1>
+            <p className="text-xs sm:text-sm text-[var(--text-muted)]">{data.forum.description}</p>
           </div>
           <Link
             href={`/forum/nou?forumId=${forumId}`}
@@ -87,9 +87,21 @@ export default function ForumThreadListPage() {
         </div>
       </div>
 
+      {/* H2O Corner-Bracketed Forum Rules Box */}
+      <div className="h2o-corner-wrapper">
+        <div className="h2o-rules-box px-4 py-3 text-xs text-white/90 space-y-0.5">
+          <div className="font-display text-sm font-bold uppercase tracking-wider text-white">
+            Regulament secțiune
+          </div>
+          <p className="text-white/80">
+            Folosește titluri clare, atașează jurnalele relevante (AMX Mod X / ReHLDS) și păstrează un limbaj respectuos. Postările promoționale sau spam-ul sunt filtrate automat.
+          </p>
+        </div>
+      </div>
+
       {/* Filters & Sorting */}
       <div className="cs-card p-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex p-1 rounded-[var(--radius-btn)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs">
+        <div className="inline-flex p-1 bg-black/20 border border-[var(--border-subtle)] text-xs">
           {(
             [
               ['all', 'Toate subiectele'],
@@ -101,8 +113,8 @@ export default function ForumThreadListPage() {
               key={id}
               type="button"
               onClick={() => setFilter(id)}
-              className={`px-3 py-1.5 rounded-[var(--radius-btn)] whitespace-nowrap ${
-                filter === id ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold' : 'text-[var(--text-secondary)]'
+              className={`px-3 py-1.5 font-display uppercase tracking-wider whitespace-nowrap cursor-pointer ${
+                filter === id ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-bold' : 'text-[var(--text-secondary)] hover:text-white'
               }`}
             >
               {label}
@@ -128,61 +140,70 @@ export default function ForumThreadListPage() {
           description="Încearcă un alt filtru sau deschide primul subiect din această secțiune."
         />
       ) : (
-        <div
-          ref={parentRef}
-          className="cs-card overflow-y-auto max-h-[680px]"
-          aria-label="Listă virtualizată de subiecte"
-        >
-          <div style={{ height: `${rowVirtualizer.getTotalSize()}px`, position: 'relative' }}>
-            {rowVirtualizer.getVirtualItems().map((vRow) => {
-              const t = threads[vRow.index];
-              return (
-                <div
-                  key={t.id}
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    width: '100%',
-                    height: `${vRow.size}px`,
-                    transform: `translateY(${vRow.start}px)`,
-                  }}
-                  className="px-4 sm:px-5 flex items-center justify-between gap-4 border-b border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)]/40 transition-colors"
-                >
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex items-center gap-2 min-w-0">
-                      {t.pinned && <Pin className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" aria-label="Fixat" />}
-                      {t.locked && <Lock className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" aria-label="Închis" />}
-                      {t.hot && <Flame className="w-3.5 h-3.5 text-[var(--warning)] shrink-0" aria-label="Popular" />}
-                      {t.solved && <CheckCircle2 className="w-3.5 h-3.5 text-[var(--success)] shrink-0" aria-label="Rezolvat" />}
-                      <Link
-                        href={`/forum/subiect/${t.id}`}
-                        className="text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent)] truncate"
-                      >
-                        {t.prefix && <span className="font-mono text-xs text-[var(--accent)] mr-1.5">[{t.prefix}]</span>}
-                        {t.title}
-                      </Link>
+        <div className="cs-card overflow-hidden">
+          <div className="h2o-cat-header px-5 py-3 flex items-center justify-between font-display text-xs uppercase tracking-wider text-[var(--text-secondary)]">
+            <span>Subiecte ({threads.length})</span>
+            <div className="flex items-center gap-8">
+              <span>Răspunsuri</span>
+              <span className="hidden sm:inline">Vizualizări</span>
+            </div>
+          </div>
+          <div
+            ref={parentRef}
+            className="overflow-y-auto max-h-[680px]"
+            aria-label="Listă virtualizată de subiecte"
+          >
+            <div style={{ height: `${rowVirtualizer.getTotalSize()}px`, position: 'relative' }}>
+              {rowVirtualizer.getVirtualItems().map((vRow) => {
+                const t = threads[vRow.index];
+                return (
+                  <div
+                    key={t.id}
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      width: '100%',
+                      height: `${vRow.size}px`,
+                      transform: `translateY(${vRow.start}px)`,
+                    }}
+                    className="px-4 sm:px-5 flex items-center justify-between gap-4 border-b border-[var(--border-subtle)] hover:bg-black/10 transition-colors"
+                  >
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-center gap-2 min-w-0">
+                        {t.pinned && <Pin className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" aria-label="Fixat" />}
+                        {t.locked && <Lock className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" aria-label="Închis" />}
+                        {t.hot && <Flame className="w-3.5 h-3.5 text-[var(--warning)] shrink-0" aria-label="Popular" />}
+                        {t.solved && <CheckCircle2 className="w-3.5 h-3.5 text-[var(--success)] shrink-0" aria-label="Rezolvat" />}
+                        <Link
+                          href={`/forum/subiect/${t.id}`}
+                          className="text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent)] truncate"
+                        >
+                          {t.prefix && <span className="font-display uppercase text-xs text-[var(--accent)] font-bold mr-1.5">[{t.prefix}]</span>}
+                          {t.title}
+                        </Link>
+                      </div>
+                      <div className="text-xs text-[var(--text-muted)] flex flex-wrap items-center gap-2">
+                        <span>de <strong className="text-[var(--accent)]">{t.authorUsername}</strong></span>
+                        <span>{'//'}</span>
+                        <span>ultimul răspuns: {t.lastReplyBy} ({formatRoRelative(t.lastReplyAt)})</span>
+                      </div>
                     </div>
-                    <div className="text-xs text-[var(--text-muted)] flex flex-wrap items-center gap-2">
-                      <span>de {t.authorUsername}</span>
-                      <span>·</span>
-                      <span>ultimul răspuns: {t.lastReplyBy} ({formatRoRelative(t.lastReplyAt)})</span>
-                    </div>
-                  </div>
 
-                  <div className="flex items-center gap-5 shrink-0 font-mono text-xs tabular-nums">
-                    <div className="text-right">
-                      <div className="font-semibold text-[var(--text-primary)]">{t.replyCount}</div>
-                      <div className="text-[11px] text-[var(--text-muted)]">răsp.</div>
-                    </div>
-                    <div className="text-right hidden sm:block">
-                      <div className="font-semibold text-[var(--text-secondary)]">{t.viewCount}</div>
-                      <div className="text-[11px] text-[var(--text-muted)]">viz.</div>
+                    <div className="flex items-center gap-8 shrink-0 font-display tabular-nums">
+                      <div className="text-right w-14">
+                        <div className="text-lg font-bold text-[var(--text-secondary)] leading-none">{t.replyCount}</div>
+                        <div className="text-[10px] uppercase text-[var(--text-muted)]">răsp.</div>
+                      </div>
+                      <div className="text-right w-14 hidden sm:block">
+                        <div className="text-lg font-bold text-[var(--text-secondary)] leading-none">{t.viewCount}</div>
+                        <div className="text-[10px] uppercase text-[var(--text-muted)]">viz.</div>
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </div>
       )}

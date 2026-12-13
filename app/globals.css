@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@600;700&family=Rajdhani:wght@400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap");
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -19,32 +19,35 @@
 }
 
 /* ==========================================================================
-   Theme 1: Tactical Dark (Default)
-   Charcoal #0f1115, amber #f59e0b, 4px corners, faint tactical grid,
-   Barlow Condensed headings, Plus Jakarta Sans body, JetBrains Mono data
+   Theme 1: H2O Action Gaming Dark (Default — matches H2O Orange phpBB Theme)
+   Canvas #1e1e1e, Panels #2d2d2d, Accent #ff5722 / #ff9800 gradient,
+   Sharp corners (0px), Rajdhani headings + Roboto body + JetBrains Mono
    ========================================================================== */
 :root,
 [data-theme="tactical-dark"] {
   color-scheme: dark;
-  --bg-canvas: oklch(0.175 0.009 258);
-  --bg-surface: oklch(0.215 0.011 258);
-  --bg-elevated: oklch(0.255 0.013 258);
-  --text-primary: oklch(0.965 0.004 258);
-  --text-secondary: oklch(0.835 0.008 258);
-  --text-muted: oklch(0.68 0.012 258);
-  --border-subtle: oklch(0.31 0.013 258);
-  --accent: oklch(0.769 0.171 70);
-  --accent-fg: oklch(0.16 0.01 258);
-  --accent-2: oklch(0.696 0.17 162);
-  --danger: oklch(0.637 0.237 25.3);
-  --warning: oklch(0.795 0.184 86.0);
-  --success: oklch(0.696 0.17 162.5);
-  --radius-card: 4px;
-  --radius-btn: 4px;
-  --shadow-card: 0 1px 0 oklch(1 0 0 / 0.04), 0 8px 24px -12px oklch(0 0 0 / 0.65);
+  --bg-canvas: #1e1e1e;
+  --bg-surface: #2d2d2d;
+  --bg-elevated: #252525;
+  --bg-inset: rgba(0, 0, 0, 0.16);
+  --text-primary: #ffffff;
+  --text-secondary: #cccccc;
+  --text-muted: rgba(255, 255, 255, 0.45);
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --accent: #ff5722;
+  --accent-top: #ff9800;
+  --accent-hover: #ffb23e;
+  --accent-fg: #ffffff;
+  --accent-2: #00c853;
+  --danger: #e53935;
+  --warning: #ff9800;
+  --success: #4caf50;
+  --radius-card: 0px;
+  --radius-btn: 2px;
+  --shadow-card: 0px 13px 10px -8px rgba(0, 0, 0, 0.22);
   --card-backdrop: none;
-  --font-heading: "Barlow Condensed", system-ui, sans-serif;
-  --font-body: "Inter", system-ui, sans-serif;
+  --font-heading: "Rajdhani", system-ui, sans-serif;
+  --font-body: "Roboto", system-ui, sans-serif;
   --font-code: "JetBrains Mono", ui-monospace, monospace;
 }
 
@@ -54,53 +57,59 @@
    ========================================================================== */
 [data-theme="neon-cyber"] {
   color-scheme: dark;
-  --bg-canvas: oklch(0.132 0.032 272);
-  --bg-surface: oklch(0.185 0.038 275 / 0.78);
-  --bg-elevated: oklch(0.23 0.044 278 / 0.88);
-  --text-primary: oklch(0.975 0.008 255);
-  --text-secondary: oklch(0.855 0.024 265);
-  --text-muted: oklch(0.71 0.03 268);
-  --border-subtle: oklch(0.45 0.12 295 / 0.35);
-  --accent: oklch(0.66 0.245 304);
-  --accent-fg: oklch(0.985 0.004 280);
-  --accent-2: oklch(0.82 0.145 206);
-  --danger: oklch(0.65 0.24 18);
-  --warning: oklch(0.82 0.17 85);
-  --success: oklch(0.78 0.16 172);
-  --radius-card: 12px;
-  --radius-btn: 10px;
-  --shadow-card: 0 0 0 1px oklch(0.66 0.245 304 / 0.22), 0 12px 32px -8px oklch(0.66 0.245 304 / 0.25);
-  --card-backdrop: blur(14px);
-  --font-heading: "Orbitron", system-ui, sans-serif;
-  --font-body: "Inter", system-ui, sans-serif;
+  --bg-canvas: #12101d;
+  --bg-surface: rgba(26, 22, 46, 0.85);
+  --bg-elevated: rgba(35, 30, 62, 0.92);
+  --bg-inset: rgba(0, 0, 0, 0.25);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --border-subtle: rgba(168, 85, 247, 0.28);
+  --accent: #a855f7;
+  --accent-top: #c084fc;
+  --accent-hover: #22d3ee;
+  --accent-fg: #ffffff;
+  --accent-2: #22d3ee;
+  --danger: #f43f5e;
+  --warning: #f59e0b;
+  --success: #10b981;
+  --radius-card: 6px;
+  --radius-btn: 4px;
+  --shadow-card: 0 0 0 1px rgba(168, 85, 247, 0.2), 0 12px 32px -8px rgba(168, 85, 247, 0.25);
+  --card-backdrop: blur(12px);
+  --font-heading: "Orbitron", "Rajdhani", system-ui, sans-serif;
+  --font-body: "Roboto", system-ui, sans-serif;
   --font-code: "JetBrains Mono", ui-monospace, monospace;
 }
 
 /* ==========================================================================
    Theme 3: Clean Light
-   Slate-50 background, indigo #4f46e5 + emerald #10b981, rounded-2xl, soft shadows
+   Light crisp panels with H2O orange/indigo discipline
    ========================================================================== */
 [data-theme="clean-light"] {
   color-scheme: light;
-  --bg-canvas: oklch(0.984 0.003 248);
-  --bg-surface: oklch(1 0 0);
-  --bg-elevated: oklch(0.968 0.007 248);
-  --text-primary: oklch(0.19 0.024 264);
-  --text-secondary: oklch(0.35 0.025 262);
-  --text-muted: oklch(0.47 0.022 260);
-  --border-subtle: oklch(0.895 0.012 256);
-  --accent: oklch(0.511 0.233 277);
-  --accent-fg: oklch(0.99 0 0);
-  --accent-2: oklch(0.596 0.165 162);
-  --danger: oklch(0.577 0.245 27.3);
-  --warning: oklch(0.666 0.179 58.3);
-  --success: oklch(0.527 0.154 150.1);
-  --radius-card: 16px;
-  --radius-btn: 10px;
-  --shadow-card: 0 1px 2px oklch(0.19 0.02 264 / 0.06), 0 8px 24px -10px oklch(0.19 0.02 264 / 0.1);
+  --bg-canvas: #f1f3f5;
+  --bg-surface: #ffffff;
+  --bg-elevated: #e9ecef;
+  --bg-inset: rgba(0, 0, 0, 0.05);
+  --text-primary: #1a1d24;
+  --text-secondary: #495057;
+  --text-muted: #6c757d;
+  --border-subtle: #dee2e6;
+  --accent: #ff5722;
+  --accent-top: #ff9800;
+  --accent-hover: #e64a19;
+  --accent-fg: #ffffff;
+  --accent-2: #10b981;
+  --danger: #dc2626;
+  --warning: #d97706;
+  --success: #16a34a;
+  --radius-card: 2px;
+  --radius-btn: 2px;
+  --shadow-card: 0 2px 10px -4px rgba(0, 0, 0, 0.08);
   --card-backdrop: none;
-  --font-heading: "Inter", system-ui, sans-serif;
-  --font-body: "Inter", system-ui, sans-serif;
+  --font-heading: "Rajdhani", system-ui, sans-serif;
+  --font-body: "Roboto", system-ui, sans-serif;
   --font-code: "JetBrains Mono", ui-monospace, monospace;
 }
 
@@ -118,33 +127,163 @@ body {
   transition: background-color 200ms ease, color 200ms ease;
 }
 
-/* Theme background decorations */
-[data-theme="tactical-dark"] body {
-  background-image:
-    linear-gradient(to right, oklch(1 0 0 / 0.028) 1px, transparent 1px),
-    linear-gradient(to bottom, oklch(1 0 0 / 0.028) 1px, transparent 1px);
-  background-size: 36px 36px;
+/* H2O Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--accent);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-hover);
 }
 
 [data-theme="neon-cyber"] body {
   background-image:
-    radial-gradient(circle at 16% 12%, oklch(0.66 0.245 304 / 0.18), transparent 40%),
-    radial-gradient(circle at 84% 18%, oklch(0.82 0.145 206 / 0.14), transparent 36%),
-    radial-gradient(circle at 50% 90%, oklch(0.66 0.245 304 / 0.12), transparent 45%);
+    radial-gradient(circle at 16% 12%, rgba(168, 85, 247, 0.16), transparent 40%),
+    radial-gradient(circle at 84% 18%, rgba(34, 211, 238, 0.12), transparent 36%);
   background-attachment: fixed;
 }
 
 /* Typography & tabular discipline */
 .font-display {
   font-family: var(--font-heading);
-  letter-spacing: -0.01em;
+  letter-spacing: 0.03em;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Theme-aware cards and controls */
+/* ==========================================================================
+   H2O Action Gaming Signature Components
+   ========================================================================== */
+
+/* Signature 8px orange L-shaped corner brackets around navbar & rules */
+.h2o-corner-wrapper {
+  padding: 5px;
+  background:
+    linear-gradient(to right, var(--accent) 1px, transparent 1px) 0 0,
+    linear-gradient(to right, var(--accent) 1px, transparent 1px) 0 100%,
+    linear-gradient(to left, var(--accent) 1px, transparent 1px) 100% 0,
+    linear-gradient(to left, var(--accent) 1px, transparent 1px) 100% 100%,
+    linear-gradient(to bottom, var(--accent) 1px, transparent 1px) 0 0,
+    linear-gradient(to bottom, var(--accent) 1px, transparent 1px) 100% 0,
+    linear-gradient(to top, var(--accent) 1px, transparent 1px) 0 100%,
+    linear-gradient(to top, var(--accent) 1px, transparent 1px) 100% 100%;
+  background-repeat: no-repeat;
+  background-size: 9px 9px;
+}
+
+/* Diagonal-striped category header (exact H2O 42.43px 135deg pattern) */
+.h2o-cat-header {
+  background-color: var(--bg-surface);
+  background-image: linear-gradient(
+    135deg,
+    #2d2d2d 20%,
+    #292929 20%,
+    #292929 50%,
+    #2d2d2d 50%,
+    #2d2d2d 70%,
+    #292929 70%,
+    #292929 100%
+  );
+  background-size: 42.43px 42.43px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+[data-theme="clean-light"] .h2o-cat-header {
+  background-image: linear-gradient(
+    135deg,
+    #eef0f2 20%,
+    #e6e9ec 20%,
+    #e6e9ec 50%,
+    #eef0f2 50%,
+    #eef0f2 70%,
+    #e6e9ec 70%,
+    #e6e9ec 100%
+  );
+}
+
+/* Left inset category numeral badge (01, 02, 03) */
+.h2o-forum-id {
+  background: var(--bg-inset);
+  color: var(--accent);
+  font-family: var(--font-heading);
+  font-size: 1.85rem;
+  font-weight: 400;
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+
+/* Orange vertical gradient CTA (H2O LOGIN / primary CTA style) */
+.h2o-gradient-cta {
+  background: linear-gradient(180deg, var(--accent-top) 0%, var(--accent) 100%);
+  color: var(--accent-fg);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transition: filter 150ms ease, transform 150ms ease;
+}
+
+.h2o-gradient-cta:hover:not(:disabled) {
+  background: linear-gradient(180deg, var(--accent-top) 45%, var(--accent) 100%);
+  filter: brightness(1.06);
+}
+
+/* H2O 4px Popularity progress bar */
+.h2o-pop-track {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+[data-theme="clean-light"] .h2o-pop-track {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.h2o-pop-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent-top) 0%, var(--accent) 100%);
+}
+
+/* Translucent crimson Forum Rules / Notice box */
+.h2o-rules-box {
+  background: rgba(255, 0, 0, 0.24);
+  border: 1px solid rgba(255, 87, 34, 0.25);
+}
+
+[data-theme="clean-light"] .h2o-rules-box {
+  background: rgba(220, 38, 38, 0.1);
+  border: 1px solid rgba(220, 38, 38, 0.28);
+}
+
+/* Blinking Typewriter cursor in Hero Title */
+@keyframes h2oCursorBlink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.h2o-cursor {
+  color: var(--accent);
+  animation: h2oCursorBlink 1.1s step-end infinite;
+}
+
+/* Theme-aware cards and controls (H2O flat dark surface + sharp corners) */
 .cs-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
@@ -155,15 +294,18 @@ body {
 }
 
 .cs-btn-primary {
-  background-color: var(--accent);
+  background: linear-gradient(180deg, var(--accent-top) 0%, var(--accent) 100%);
   color: var(--accent-fg);
   border-radius: var(--radius-btn);
-  font-weight: 600;
-  transition: transform 150ms ease, opacity 150ms ease, box-shadow 150ms ease;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: transform 150ms ease, filter 150ms ease, box-shadow 150ms ease;
 }
 
 .cs-btn-primary:hover:not(:disabled) {
-  opacity: 0.92;
+  filter: brightness(1.08);
 }
 
 .cs-btn-primary:active:not(:disabled) {
@@ -171,30 +313,46 @@ body {
 }
 
 .cs-btn-secondary {
-  background-color: var(--bg-elevated);
+  background-color: rgba(255, 255, 255, 0.08);
   color: var(--text-primary);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-btn);
-  font-weight: 500;
-  transition: background-color 150ms ease, border-color 150ms ease;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+[data-theme="clean-light"] .cs-btn-secondary {
+  background-color: rgba(0, 0, 0, 0.04);
 }
 
 .cs-btn-secondary:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.14);
   border-color: var(--accent);
 }
 
+[data-theme="clean-light"] .cs-btn-secondary:hover:not(:disabled) {
+  background-color: rgba(0, 0, 0, 0.08);
+}
+
 .cs-input {
-  background-color: var(--bg-elevated);
+  background-color: rgba(255, 255, 255, 0.08);
   color: var(--text-primary);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-btn);
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+[data-theme="clean-light"] .cs-input {
+  background-color: #ffffff;
 }
 
 .cs-input:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px color-mix(in oklch, var(--accent) 28%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent);
 }
 
 /* Modern CSS :has() state styling */
@@ -221,20 +379,6 @@ body {
   outline-offset: 2px;
 }
 
-/* Animated mesh for Neon Cyber hero */
-@keyframes cyberMeshShift {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(-2%, 2%, 0) scale(1.04);
-  }
-}
-
-.neon-hero-mesh {
-  animation: cyberMeshShift 14s ease-in-out infinite;
-}
-
 /* Live kill feed ticker */
 @keyframes tickerScroll {
   0% {
@@ -253,26 +397,6 @@ body {
 
 .ticker-track:hover {
   animation-play-state: paused;
-}
-
-/* Scroll-driven reveal animation with safe fallback */
-@supports (animation-timeline: view()) {
-  .cs-reveal {
-    animation: csFadeUp linear both;
-    animation-timeline: view();
-    animation-range: entry 0% cover 22%;
-  }
-
-  @keyframes csFadeUp {
-    from {
-      opacity: 0.25;
-      transform: translateY(14px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
 }
 
 /* Respect prefers-reduced-motion */
@@ -318,7 +442,7 @@ body {
 }
 
 .tiptap blockquote {
-  border-inline-start: 2px solid var(--border-subtle);
+  border-inline-start: 2px solid var(--accent);
   padding-inline-start: 0.85rem;
   color: var(--text-secondary);
   margin: 0.5rem 0;
